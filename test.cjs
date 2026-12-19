@@ -108,7 +108,7 @@ function testWindow({preferences={},session=null,process,workspace,request}={}) 
     Function("module","require","task",source)(module,load,task)
     module.exports({GetService:key=>services[key], CreateSignal:()=>signal,FocusChanged:signal,
         AddSlot:s=>slots.push(s),AddSettingsPage:s=>page=s,AddPopover:p=>panels[p.id]=p})
-    return {state,events,panels,page,bar:()=>slots[0].render({},{width:600,server:"workspace-server"}),
+    return {state,events,panels,page,bar:(width=600)=>slots[0].render({},{width,server:"workspace-server"}),
         pending,route(next){session=next;return routedChanged.Fire(next)}}
 }
 
@@ -173,15 +173,63 @@ test("Solo un turno local exitoso del proveedor habilitado refresca la cuota, co
 })
 
 test("Git interpreta estado, detecta el remoto de la rama y omite credenciales",async()=>{
+    const oid="abc0123456".repeat(4)
     const response = {
         "rev-parse":"E:/Dev/repo\n",
-        status:"# branch.oid abc0123456\0# branch.head feature/pagos\0# branch.upstream upstream/feature/pagos\0? nuevo.txt\0",
-        config:"remote.origin.url git@github.com:org/repo.git\nremote.upstream.url https://token@github.com/org/repo.git?secret=abc\n"
+        status:`# branch.oid ${oid}\0# branch.head feature/pagos\0# branch.upstream upstream/feature/pagos\0? nuevo.txt\0`,
+        config:"remote.origin.url git@github.com:org/repo.git\nremote.upstream.url https://token@github.com/org/repo.git?secret=abc\n",
+        log:"Corrige el fondo del panel Git\r\n"
     }
-    const info=await localGit({RunAsync:async spec=>({ok:true,stdout:response[spec.args[3]]})},"E:/Dev/repo")
-    assert.deepEqual(info,{name:"repo",branch:"feature/pagos",commit:"abc01234",dirty:true,
+    const process={async RunAsync({args}) {
+        if (args[3] === "log") assert.deepEqual(args.slice(-2),[oid,"--"])
+        return {ok:true,stdout:response[args[3]]}
+    }}
+    const info=await localGit(process,"E:/Dev/repo")
+    assert.deepEqual(info,{name:"repo",branch:"feature/pagos",commit:"abc01234",commitSubject:"Corrige el fondo del panel Git",dirty:true,
         remote:"upstream · https://github.com/org/repo.git"})
     assert.equal(await localGit({RunAsync:async()=>({ok:false})},"E:/Dev/test"),null)
+})
+
+test("Git adapta el último commit al ancho y conserva el título completo en el panel",async()=>{
+    let branch="main", oid="a".repeat(40), subject="Primer commit"
+    const location={serverId:"local",directory:"E:/Dev/repo"}
+    const process={async RunAsync({args}) {
+        const output={
+            "rev-parse":`${location.directory}\n`,
+            status:`# branch.oid ${oid}\0# branch.head ${branch}\0`,
+            config:"",
+            log:subject
+        }
+        if (args[3] === "log") assert.notEqual(oid,"(initial)")
+        return {ok:output[args[3]] != null,stdout:output[args[3]]}
+    }}
+    const window=testWindow({process})
+    await window.route(location)
+    const visible = width => JSON.stringify(window.bar(width).args[1][0].args[1][0].args[1])
+    assert.match(visible(600),/aaaaaaaa.*Primer commit/)
+    assert.match(visible(380),/aaaaaaaa/)
+    assert.doesNotMatch(visible(380),/Primer commit/)
+    assert.doesNotMatch(visible(260),/aaaaaaaa|Primer commit/)
+
+    oid="b".repeat(40)
+    subject="Nuevo commit"
+    await window.route(location)
+    assert.match(visible(600),/bbbbbbbb.*Nuevo commit/)
+    branch="feature"
+    oid="c".repeat(64)
+    subject="Título de otra rama"
+    await window.route(location)
+    assert.match(visible(600),/feature.*cccccccc.*Título de otra rama/)
+    assert.match(JSON.stringify(window.panels.git.render()),/Último commit · cccccccc.*Título de otra rama/)
+
+    subject=undefined
+    await window.route(location)
+    assert.match(visible(600),/feature.*cccccccc/)
+    assert.doesNotMatch(visible(600),/Título de otra rama/)
+    oid="(initial)"
+    await window.route(location)
+    assert.match(visible(600),/feature/)
+    assert.doesNotMatch(JSON.stringify(window.panels.git.render()),/Último commit|\(initial/)
 })
 
 test("Git remoto consulta la ubicación de la sesión y no usa procesos locales",async()=>{
@@ -209,8 +257,9 @@ test("Una carpeta contenedora agrupa solo repositorios de primer nivel",async()=
         if (!name) return {ok:false}
         const output={
             "rev-parse":`${cwd}\n`,
-            status:`# branch.head ${name}-main\0${name === "api" ? "? nuevo.txt\0" : ""}`,
-            config:`remote.origin.url https://example.test/${name}.git`
+            status:`# branch.oid ${name === "web" ? "d".repeat(40) : "(initial)"}\0# branch.head ${name}-main\0${name === "api" ? "? nuevo.txt\0" : ""}`,
+            config:`remote.origin.url https://example.test/${name}.git`,
+            log:`Último cambio de ${name}`
         }
         return {ok:true,stdout:output[args[3]]}
     }}
@@ -242,6 +291,7 @@ test("Una carpeta contenedora agrupa solo repositorios de primer nivel",async()=
     assert.equal(details.args[0].opacity,undefined)
     assert.equal(details.args[0].maxW,window.panels["git-details"].width)
     assert.match(JSON.stringify(details),/https:\/\/example\.test\/web\.git/)
+    assert.match(JSON.stringify(details),/Último commit · dddddddd.*Último cambio de web/)
     window.state.dark=false
     assert.equal(window.panels.git.render().args[0].fill,"#F6F6F9FF")
     assert.equal(window.panels["git-details"].render({},window.state.popover).args[0].fill,"#F6F6F9FF")

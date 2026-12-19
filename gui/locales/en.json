@@ -29,5 +29,6 @@
   "gitClean": "No uncommitted changes",
   "gitUnknown": "Working tree status unavailable",
   "gitRepositories": "{{count}} repos",
-  "gitBack": "Back to repositories"
+  "gitBack": "Back to repositories",
+  "gitLastCommit": "Last commit"
 }

@@ -186,7 +186,7 @@ module.exports = plugin.defineWindow(ctx => {
             children.push(text(`↻ ${timeLeft(w)}`,"text-weak"))
         return barButton(key,label,() => toggle(a.id,key),children)
     }
-    const gitBranch = repo => repo.branch || `${t("detached")}${repo.commit ? ` · ${repo.commit}` : ""}`
+    const gitBranch = repo => repo.branch || t("detached")
     const gitStatus = repo => t(repo.dirty == null ? "gitUnknown" : repo.dirty ? "gitDirty" : "gitClean")
     const gitCount = () => t("gitRepositories",{count:i18n.Number(repositories.length)})
     const gitPanelWidth = 310
@@ -217,10 +217,13 @@ module.exports = plugin.defineWindow(ctx => {
         const width = props.width || 600
         const [repo] = repositories
         const multi = repositories.length > 1
-        const gitWidth = repo ? Math.min(220, Math.max(30, width - 64 - active.length * 63), width * 0.42) : 0
+        const gitMaxWidth = !multi && repo?.commitSubject ? Math.min(340, Math.max(220, width - 64 - active.length * 156)) : 220
+        const gitWidth = repo ? Math.min(gitMaxWidth, Math.max(30, width - 64 - active.length * 63), width * 0.42) : 0
         const available = (width - gitWidth - 64) / Math.max(1, active.length)
         const gitLabel = multi ? gitCount() : repo ? gitBranch(repo) : ""
-        const gitHelp = !multi && repo?.dirty ? `${gitLabel} · ${gitStatus(repo)}` : gitLabel
+        const gitHelp = multi ? gitLabel : [gitLabel, repo?.dirty && gitStatus(repo), repo?.commit, repo?.commitSubject]
+            .filter(Boolean).join(" · ")
+        const showCommit = !multi && repo?.commit && gitWidth >= 135
         const git = repo ? [barButton("usage-git",`Git · ${gitHelp}`,() => {
             if (popover.IsOpen("git-details")) popover.Close()
             else popover.Toggle({id:"git",...gitAnchor})
@@ -230,7 +233,15 @@ module.exports = plugin.defineWindow(ctx => {
                 gitWidth >= 110 || !multi ? gitLabel : i18n.Number(repositories.length),
                 {size:12,noWrap:true,truncate:true,shrink:true,minW:0,dir:multi ? undefined : "ltr"})] : []),
             ...(multi && gitWidth >= 110 ? [gitIcon("chevron","icon-weak",11)] : []),
-            ...(!multi && repo.dirty ? [gitIcon("dot","status-warning",9)] : [])
+            ...(!multi && repo.dirty ? [gitIcon("dot","status-warning",9)] : []),
+            ...(showCommit ? [
+                ui.box({w:1,h:10,fill:"border-strong",shrink:false}),
+                ui.text(repo.commit,{size:11,color:"text-weak",noWrap:true,shrink:false,dir:"ltr"}),
+                ...(repo.commitSubject && gitWidth >= 182 ? [
+                    ui.text(repo.commitSubject,{size:12,color:"text-weak",noWrap:true,truncate:true,
+                        minW:0,maxW:gitWidth-145,shrink:true})
+                ] : [])
+            ] : [])
         ],{maxW:gitWidth,shrink:true})] : []
         return ui.row({w:"full",h:24,justify:"between",align:"center",px:5,gap:4},[
             ui.row({align:"center",minW:0,shrink:true},git),
@@ -254,6 +265,10 @@ module.exports = plugin.defineWindow(ctx => {
             ...(repo ? [
                 ui.row({align:"center",gap:8},[repoIcon(),text(repo.name,"text-strong",14)]),
                 gitField("branch",gitBranch(repo),true),
+                ...(repo.commit ? [ui.col({minW:0,gap:3},[
+                    text(`${t("gitLastCommit")} · ${repo.commit}`,"text-weak"),
+                    ...(repo.commitSubject ? [ui.text(repo.commitSubject,{size:12,minW:0,wrap:true,selectable:true})] : [])
+                ])] : []),
                 ...(repo.remote ? [gitField("link",repo.remote,true)] : []),
                 gitStatusLine(repo)
             ] : [text(t("gitUnknown"),"text-weak")])
