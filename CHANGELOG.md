@@ -1,11 +1,5 @@
 # Registro de cambios
 
-Cambios de **OpenCode Desktop Usage Bar**, de la versión más reciente a la más antigua. La v1.2.1 fue la primera publicación en GitHub; las versiones anteriores corresponden al desarrollo local.
-
-## Sin publicar
-
-- Se añadió este registro de cambios y un enlace desde el README.
-
 ## [1.2.1](https://github.com/Jairobbp98/opencode-desktop-usage-bar/releases/tag/v1.2.1)
 
 ### Cambios
