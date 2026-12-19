@@ -6,7 +6,7 @@
 
 Plugin para OpenCode Desktop que reúne el estado de tus repositorios y el consumo de **Codex**, **Claude** y **OpenCode Go** en una barra inferior de 24 px.
 
-[**Descargar para Windows**](https://github.com/Jairobbp98/opencode-desktop-usage-bar/releases/latest) · [Instalación](#instalación-en-windows) · [Configuración](#configuración) · [Reportar un problema](https://github.com/Jairobbp98/opencode-desktop-usage-bar/issues)
+[**Descargar para Windows**](https://github.com/Jairobbp98/opencode-desktop-usage-bar/releases/latest) · [Instalación](#instalación-en-windows) · [Configuración](#configuración) · [Registro de cambios](CHANGELOG.md) · [Reportar un problema](https://github.com/Jairobbp98/opencode-desktop-usage-bar/issues)
 
 <img src="docs/usage-bar.svg" width="840" alt="Vista ilustrada de Usage Bar: el contador de cuatro repositorios abre un panel con ramas y estados. A la derecha se ven los medidores de Codex, Claude y Go.">
 
