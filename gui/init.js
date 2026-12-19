@@ -236,7 +236,7 @@ module.exports = plugin.defineWindow(ctx => {
             ...(!multi && repo.dirty ? [gitIcon("dot","status-warning",9)] : []),
             ...(showCommit ? [
                 ui.box({w:1,h:10,fill:"border-strong",shrink:false}),
-                ui.text(repo.commit,{size:11,color:"text-weak",noWrap:true,shrink:false,dir:"ltr"}),
+                ui.text(repo.commit,{size:12,color:"text-weak",noWrap:true,shrink:false,dir:"ltr"}),
                 ...(repo.commitSubject && gitWidth >= 182 ? [
                     ui.text(repo.commitSubject,{size:12,color:"text-weak",noWrap:true,truncate:true,
                         minW:0,maxW:gitWidth-145,shrink:true})

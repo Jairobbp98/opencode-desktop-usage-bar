@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Se alineó el hash corto del último commit con la rama y el título en la barra.
 - Se añadió una guía de mantenimiento con los comandos de prueba, la carga del plugin y el flujo de publicación.
 - La barra muestra el hash corto y el título del último commit junto a la rama cuando hay espacio. El panel de Git conserva el título completo en los detalles de cada repositorio local.
 - El panel de Git usa un fondo opaco para que el editor no dificulte la lectura.
