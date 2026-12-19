@@ -41,7 +41,6 @@ module.exports = plugin.defineWindow(ctx => {
     const labelFor = w => typeof w.label === "number" ? duration(w.label,i18n) :
         ["Sonnet","Opus"].includes(w.label) ? `${w.label} · ${t("weekly")}` : t(w.label)
     const timeLeft = w => duration(Math.ceil((w.reset-now())/60000),i18n)
-    const errorFor = (s,a) => s.error === "connect" ? `${t("connect")} · ${a.source}` : t("error")
     const text = (s, color="text-base", size=12) => ui.text(s, {color,size})
     const row = {align:"center",justify:"between",gap:8}
     const icon = (a, size=18) => ui.image({src:`icons/${a.icon}-${theme.IsDark() ? "dark" : "light"}.svg`, w:size, h:size},
@@ -52,10 +51,22 @@ module.exports = plugin.defineWindow(ctx => {
     async function update(a, reason="timer") {
         const id = a.id
         const prev = states[id]
-        if (!prefs.visible || !prefs[id] || prev?.busy) return
-        const cooldown = reason === "manual" ? 5000 : reason === "reply" ? 60000 : prefs.interval*60000
-        if (prev && now()-prev.at < cooldown) return
+        if (!prefs.visible || !prefs[id] || prev?.busy || prev?.spinning) return
+        const manual = reason === "manual"
+        const cooldown = manual ? 5000 : reason === "reply" ? 60000 : prefs.interval*60000
+        const last = manual ? prev?.manualAt : prev?.at
+        if (last != null && now()-last < cooldown) return
         const next = states[id] = { ...prev, busy:true, at:now() }
+        if (manual) {
+            next.manualAt = next.at
+            next.spinning = true
+            // Leave time for a full turn even when the provider replies immediately.
+            task.delay(0.65, () => {
+                if (states[id] !== next) return
+                next.spinning = false
+                changed.Fire()
+            })
+        }
         changed.Fire()
         try {
             const rows = await read[id]()
@@ -70,8 +81,16 @@ module.exports = plugin.defineWindow(ctx => {
             }
             next.warned = peak >= prefs.threshold
         } catch (err) {
+            if (states[id] !== next) return
             // Never echo a raw host error, HTTP body or process output in the UI.
-            next.error = err?.message === "connect" ? "connect" : "error"
+            if (err?.message === "connect") {
+                delete next.rows
+                delete next.successAt
+                delete next.warned
+                if (popover.IsOpen(id)) popover.Close()
+            } else {
+                next.error = true
+            }
         } finally {
             next.busy = false
             next.at = now()
@@ -173,16 +192,15 @@ module.exports = plugin.defineWindow(ctx => {
         popover.Toggle({id,anchorKey:key,triggerKey:key,side:"top",align,gap:6})
     }
     function chip(a, width) {
-        const state = states[a.id]
-        const w = state?.rows?.[0]
+        const w = states[a.id].rows[0]
         const key = `usage-${a.id}`
-        const value = w ? percent(w) : state?.busy ? "…" : "—"
-        const label = `${a.title} · ${w ? `${labelFor(w)} · ${units()}: ${value}` : state?.error ? errorFor(state,a) : t("loading")}`
+        const value = percent(w)
+        const label = `${a.title} · ${labelFor(w)} · ${units()}: ${value}`
         const children = [icon(a,13)]
         if (width >= 119) children.push(text(a.title,"text-weak"))
         if (prefs.bars && width >= 156) children.push(track(w,30,3))
-        children.push(text(value,w ? "text-strong" : "text-weak"))
-        if (prefs.resets && w?.reset && width >= 245)
+        children.push(text(value,"text-strong"))
+        if (prefs.resets && w.reset && width >= 245)
             children.push(text(`↻ ${timeLeft(w)}`,"text-weak"))
         return barButton(key,label,() => toggle(a.id,key),children)
     }
@@ -213,7 +231,7 @@ module.exports = plugin.defineWindow(ctx => {
     ctx.AddSlot({id:"meters",at:"window.bottom",render(view,props) {
         // Quotas belong to the local installation, independently of the chat's server key.
         if (!prefs.visible) return null
-        const active = accounts.filter(a => prefs[a.id])
+        const active = accounts.filter(a => prefs[a.id] && states[a.id]?.rows?.length)
         const width = props.width || 600
         const [repo] = repositories
         const multi = repositories.length > 1
@@ -242,13 +260,13 @@ module.exports = plugin.defineWindow(ctx => {
             ])
         ])
     }})
-    function gitPanel(gap, children) {
+    function panel(width, gap, children) {
         // Some themes supply translucent surfaces; keep editor text from showing through.
         const fill = `${theme.Resolve("surface-1").slice(0,7)}FF`
-        return ui.col({maxW:gitPanelWidth,pad:12,gap,fill,radius:8},children)
+        return ui.col({maxW:width,pad:12,gap,fill,border:"border-strong",borderWidth:1,radius:8},children)
     }
     function gitDetails(repo, back) {
-        return gitPanel(8,[
+        return panel(gitPanelWidth,8,[
             ...(back ? [ui.button({key:"git-back",text:t("gitBack"),size:"small",variant:"ghost",
                 onPress:() => popover.Open({id:"git",...gitAnchor})})] : []),
             ...(repo ? [
@@ -261,7 +279,7 @@ module.exports = plugin.defineWindow(ctx => {
     }
     ctx.AddPopover({id:"git",width:gitPanelWidth,render() {
         if (repositories.length < 2) return repositories[0] ? gitDetails(repositories[0],false) : null
-        return gitPanel(6,[
+        return panel(gitPanelWidth,6,[
             ui.row({align:"center",gap:8},[gitIcon("repository","text-strong",16),text(gitCount(),"text-strong",14)]),
             ui.col({maxH:300,scrollY:true,gap:3},repositories.map(repo =>
                 ui.row({key:`git-repo-${repo.name}`,role:"button",focusable:true,radius:4,pad:6,
@@ -281,26 +299,29 @@ module.exports = plugin.defineWindow(ctx => {
         return gitDetails(repositories.find(repo => repo.name === props.data?.name),true)
     }})
 
+    const quotaPanelWidth = 278
     for (const a of accounts) {
-        ctx.AddPopover({id:a.id,width:278,render() {
+        ctx.AddPopover({id:a.id,width:quotaPanelWidth,render() {
             const s = states[a.id]
+            if (!s?.rows?.length) return null
             const children = [ui.row(row,[
                 ui.row({align:"center",gap:6},[icon(a),text(a.source,"text-strong",14)]),
                 text(units(),"text-weak")
             ])]
-            for (const w of s?.rows || []) {
+            for (const w of s.rows) {
                 children.push(ui.col({gap:6},[
                     ui.row(row,[text(labelFor(w)),text(percent(w),"text-strong")]),
                     track(w,"full",5), ...(w.reset ? [text(t("countdown",{duration:timeLeft(w)}),"text-weak")] : [])
                 ]))
             }
-            if (s?.error) children.push(text(errorFor(s,a),"text-weak"))
-            const stamp = s?.successAt == null ? "—" : i18n.Date(s.successAt,"time")
-            const action = t(s?.busy ? "loading" : s?.error ? "retry" : "update")
+            if (s.error) children.push(text(t("error"),"text-weak"))
+            const stamp = i18n.Date(s.successAt,"time")
+            const action = t(s.busy ? "loading" : s.error ? "retry" : "update")
             children.push(ui.row(row,[text(`${t("lastUpdated")}: ${stamp}`,"text-weak"),ui.iconButton({
-                key:`refresh-${a.id}`,icon:"usage-refresh",label:action,help:action,
-                variant:"ghost",size:"small",disabled:!!s?.busy,onPress:() => update(a,"manual")})]))
-            return ui.col({pad:12,gap:14},children)
+                key:`refresh-${a.id}`,icon:s.spinning ? "usage-refresh-spinning" : "usage-refresh",
+                label:action,help:action,variant:"ghost",size:"small",
+                disabled:!!(s.busy || s.spinning),onPress:() => update(a,"manual")})]))
+            return panel(quotaPanelWidth,14,children)
         }})
     }
 
