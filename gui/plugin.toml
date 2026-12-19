@@ -1,0 +1,10 @@
+id = "usage-bar"
+name = "Usage Bar"
+version = "1.2.1"
+contract = "1.14"
+entry = "init.js"
+description = "Repositorios Git y cuotas de Codex, Claude y OpenCode Go."
+capabilities = ["process", "network"]
+
+[[stores]]
+name = "preferences"

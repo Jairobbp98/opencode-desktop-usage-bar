@@ -1,0 +1,23 @@
+{
+  "alerts": "Njoftimet",
+  "connect": "Lidheni",
+  "countdown": "Rivendoset pas {{duration}}",
+  "days": "{{days}}d {{hours}}h",
+  "error": "Kufijtë e përdorimit nuk mund të ngarkoheshin.",
+  "five": "5-orësh",
+  "hours": "{{hours}}h {{minutes}}m",
+  "loading": "Po ngarkohet",
+  "minutes": "{{minutes}}m",
+  "monthly": "Mujore",
+  "now": "tani",
+  "remaining": "Mbetur",
+  "reset": "Rivendoset",
+  "retry": "Riprovo",
+  "rolling": "Rrëshqitëse",
+  "show": "Trego",
+  "update": "Përditëso",
+  "used": "Përdorimi",
+  "weekly": "Javore",
+  "bars": "Trego  ▰▰▱",
+  "threshold": "Njoftimet · %"
+}

@@ -1,0 +1,23 @@
+{
+  "alerts": "Teavitused",
+  "connect": "Ühendage",
+  "countdown": "Lähtestub {{duration}} pärast",
+  "days": "{{days}} p {{hours}} h",
+  "error": "Kasutuslimiite ei õnnestunud laadida.",
+  "five": "5-tunnine",
+  "hours": "{{hours}} h {{minutes}} min",
+  "loading": "Laadimine",
+  "minutes": "{{minutes}} min",
+  "monthly": "Igakuine",
+  "now": "praegu",
+  "remaining": "Alles",
+  "reset": "Lähtestub",
+  "retry": "Proovi uuesti",
+  "rolling": "Liikuv",
+  "show": "Näita",
+  "update": "Uuenda",
+  "used": "Kasutus",
+  "weekly": "Iganädalane",
+  "bars": "Näita  ▰▰▱",
+  "threshold": "Teavitused · %"
+}

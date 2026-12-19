@@ -1,0 +1,23 @@
+{
+  "alerts": "通知",
+  "connect": "接続",
+  "countdown": "{{duration}} 後にリセット",
+  "days": "{{days}}日{{hours}}時間",
+  "error": "使用制限を読み込めませんでした。",
+  "five": "5時間",
+  "hours": "{{hours}}時間{{minutes}}分",
+  "loading": "読み込み中",
+  "minutes": "{{minutes}}分",
+  "monthly": "月間",
+  "now": "今",
+  "remaining": "残り",
+  "reset": "リセット",
+  "retry": "再試行",
+  "rolling": "ローリング",
+  "show": "表示",
+  "update": "アップデート",
+  "used": "使用量",
+  "weekly": "週間",
+  "bars": "表示  ▰▰▱",
+  "threshold": "通知 · %"
+}

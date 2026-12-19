@@ -1,0 +1,23 @@
+{
+  "alerts": "اعلان‌ها",
+  "connect": "اتصال",
+  "countdown": "بازنشانی تا ⁨{{duration}}⁩ دیگر",
+  "days": "{{days}}d {{hours}}h",
+  "error": "بارگیری محدودیت‌های مصرف ممکن نشد.",
+  "five": "۵ ساعته",
+  "hours": "{{hours}}h {{minutes}}m",
+  "loading": "در حال بارگذاری",
+  "minutes": "{{minutes}}m",
+  "monthly": "ماهانه",
+  "now": "اکنون",
+  "remaining": "باقی‌مانده",
+  "reset": "بازنشانی",
+  "retry": "تلاش دوباره",
+  "rolling": "غلتان",
+  "show": "نمایش",
+  "update": "به‌روزرسانی",
+  "used": "مصرف",
+  "weekly": "هفتگی",
+  "bars": "نمایش  ▰▰▱",
+  "threshold": "اعلان‌ها · %"
+}

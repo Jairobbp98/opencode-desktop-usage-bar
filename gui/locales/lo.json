@@ -1,0 +1,23 @@
+{
+  "alerts": "ການແຈ້ງເຕືອນ",
+  "connect": "ເຊື່ອມຕໍ່",
+  "countdown": "ຣີເຊັດໃນ {{duration}}",
+  "days": "{{days}} ມ. {{hours}} ຊມ",
+  "error": "ບໍ່ສາມາດໂຫຼດຂີດຈຳກັດການນຳໃຊ້ໄດ້.",
+  "five": "5 ຊົ່ວໂມງ",
+  "hours": "{{hours}} ຊມ {{minutes}} ນທ",
+  "loading": "ກຳລັງໂຫຼດ",
+  "minutes": "{{minutes}} ນທ",
+  "monthly": "ລາຍເດືອນ",
+  "now": "ດຽວນີ້",
+  "remaining": "ເຫຼືອ",
+  "reset": "ຣີເຊັດ",
+  "retry": "ລອງໃໝ່",
+  "rolling": "ຕໍ່ເນື່ອງ",
+  "show": "ສະແດງ",
+  "update": "ອັບເດດ",
+  "used": "ການນຳໃຊ້",
+  "weekly": "ລາຍອາທິດ",
+  "bars": "ສະແດງ  ▰▰▱",
+  "threshold": "ການແຈ້ງເຕືອນ · %"
+}

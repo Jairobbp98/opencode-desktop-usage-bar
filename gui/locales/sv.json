@@ -1,0 +1,23 @@
+{
+  "alerts": "Aviseringar",
+  "connect": "Anslut",
+  "countdown": "Återställs om {{duration}}",
+  "days": "{{days}} d {{hours}} h",
+  "error": "Det gick inte att läsa in användningsgränserna.",
+  "five": "5 timmar",
+  "hours": "{{hours}} h {{minutes}} min",
+  "loading": "Laddar",
+  "minutes": "{{minutes}} min",
+  "monthly": "Månadsvis",
+  "now": "nu",
+  "remaining": "Kvar",
+  "reset": "Återställs",
+  "retry": "Försök igen",
+  "rolling": "Löpande",
+  "show": "Visa",
+  "update": "Uppdatera",
+  "used": "Användning",
+  "weekly": "Veckovis",
+  "bars": "Visa  ▰▰▱",
+  "threshold": "Aviseringar · %"
+}

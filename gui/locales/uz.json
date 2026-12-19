@@ -1,0 +1,23 @@
+{
+  "alerts": "Bildirishnomalar",
+  "connect": "Ulanish",
+  "countdown": "{{duration}} dan keyin yangilanadi",
+  "days": "{{days}} kun {{hours}} soat",
+  "error": "Foydalanish limitlarini yuklab bo‘lmadi.",
+  "five": "5 soatlik",
+  "hours": "{{hours}} soat {{minutes}} daq.",
+  "loading": "Yuklanmoqda",
+  "minutes": "{{minutes}} daq.",
+  "monthly": "Oylik",
+  "now": "hozir",
+  "remaining": "Qoldi",
+  "reset": "Yangilanadi",
+  "retry": "Qayta urinish",
+  "rolling": "Sirpanuvchi",
+  "show": "Ko'rsatish",
+  "update": "Yangilash",
+  "used": "Foydalanish",
+  "weekly": "Haftalik",
+  "bars": "Ko'rsatish  ▰▰▱",
+  "threshold": "Bildirishnomalar · %"
+}

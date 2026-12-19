@@ -1,0 +1,23 @@
+{
+  "alerts": "सूचनाएँ",
+  "connect": "कनेक्ट करें",
+  "countdown": "{{duration}} में रीसेट",
+  "days": "{{days}}d {{hours}}h",
+  "error": "उपयोग सीमाएँ लोड नहीं हो सकीं।",
+  "five": "5 घंटे",
+  "hours": "{{hours}}h {{minutes}}m",
+  "loading": "लोड हो रहा है",
+  "minutes": "{{minutes}}m",
+  "monthly": "मासिक",
+  "now": "अभी",
+  "remaining": "शेष",
+  "reset": "रीसेट",
+  "retry": "पुन: प्रयास करें",
+  "rolling": "रोलिंग",
+  "show": "दिखाओ",
+  "update": "अपडेट करें",
+  "used": "उपयोग",
+  "weekly": "साप्ताहिक",
+  "bars": "दिखाओ  ▰▰▱",
+  "threshold": "सूचनाएँ · %"
+}

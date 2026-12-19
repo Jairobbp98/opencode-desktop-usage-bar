@@ -1,0 +1,23 @@
+{
+  "alerts": "বিজ্ঞপ্তি",
+  "connect": "সংযোগ করুন",
+  "countdown": "{{duration}} পরে রিসেট হবে",
+  "days": "{{days}}দি {{hours}}ঘ",
+  "error": "ব্যবহারের সীমা লোড করা যায়নি।",
+  "five": "৫ ঘণ্টা",
+  "hours": "{{hours}}ঘ {{minutes}}মি",
+  "loading": "লোড হচ্ছে",
+  "minutes": "{{minutes}}মি",
+  "monthly": "মাসিক",
+  "now": "এখন",
+  "remaining": "বাকি",
+  "reset": "রিসেট হয়",
+  "retry": "আবার চেষ্টা করুন",
+  "rolling": "চলমান",
+  "show": "দেখান",
+  "update": "আপডেট করুন",
+  "used": "ব্যবহার",
+  "weekly": "সাপ্তাহিক",
+  "bars": "দেখান  ▰▰▱",
+  "threshold": "বিজ্ঞপ্তি · %"
+}

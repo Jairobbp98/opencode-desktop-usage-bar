@@ -1,0 +1,23 @@
+{
+  "alerts": "Értesítések",
+  "connect": "Csatlakozás",
+  "countdown": "Visszaáll {{duration}} múlva",
+  "days": "{{days}} nap {{hours}} ó",
+  "error": "Nem sikerült betölteni a használati korlátokat.",
+  "five": "5 órás",
+  "hours": "{{hours}} ó {{minutes}} p",
+  "loading": "Betöltés",
+  "minutes": "{{minutes}} p",
+  "monthly": "Havi",
+  "now": "most",
+  "remaining": "Hátralévő",
+  "reset": "Visszaáll",
+  "retry": "Próbálja újra",
+  "rolling": "Gördülő",
+  "show": "Mutasd",
+  "update": "Frissítés",
+  "used": "Használat",
+  "weekly": "Heti",
+  "bars": "Mutasd  ▰▰▱",
+  "threshold": "Értesítések · %"
+}

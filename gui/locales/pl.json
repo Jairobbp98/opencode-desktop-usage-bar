@@ -1,0 +1,23 @@
+{
+  "alerts": "Powiadomienia",
+  "connect": "Połącz",
+  "countdown": "Reset za {{duration}}",
+  "days": "{{days}} d {{hours}} godz.",
+  "error": "Nie udało się wczytać limitów użycia.",
+  "five": "5-godzinny",
+  "hours": "{{hours}} godz. {{minutes}} min",
+  "loading": "Ładowanie",
+  "minutes": "{{minutes}} min",
+  "monthly": "Miesięczny",
+  "now": "teraz",
+  "remaining": "Pozostało",
+  "reset": "Reset",
+  "retry": "Spróbuj ponownie",
+  "rolling": "Kroczący",
+  "show": "Pokaż",
+  "update": "Zaktualizuj",
+  "used": "Użycie",
+  "weekly": "Tygodniowy",
+  "bars": "Pokaż  ▰▰▱",
+  "threshold": "Powiadomienia · %"
+}

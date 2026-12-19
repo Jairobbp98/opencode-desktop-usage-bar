@@ -1,0 +1,23 @@
+{
+  "alerts": "Tilkynningar",
+  "connect": "Tengdu",
+  "countdown": "Endurstillist eftir {{duration}}",
+  "days": "{{days}} d. {{hours}} klst.",
+  "error": "Ekki tókst að hlaða notkunarmörkum.",
+  "five": "5 klukkustundir",
+  "hours": "{{hours}} klst. {{minutes}} mín.",
+  "loading": "Hleðsla",
+  "minutes": "{{minutes}} mín.",
+  "monthly": "Mánaðarlega",
+  "now": "núna",
+  "remaining": "Eftir",
+  "reset": "Endurstillist",
+  "retry": "Reyndu aftur",
+  "rolling": "Samfellt",
+  "show": "Sýna",
+  "update": "Uppfæra",
+  "used": "Notkun",
+  "weekly": "Vikulega",
+  "bars": "Sýna  ▰▰▱",
+  "threshold": "Tilkynningar · %"
+}

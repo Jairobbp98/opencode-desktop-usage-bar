@@ -1,0 +1,23 @@
+{
+  "alerts": "Notificări",
+  "connect": "Conectează",
+  "countdown": "Se resetează în {{duration}}",
+  "days": "{{days}}z {{hours}}h",
+  "error": "Limitele de utilizare nu au putut fi încărcate.",
+  "five": "5 ore",
+  "hours": "{{hours}}h {{minutes}}m",
+  "loading": "Se încarcă",
+  "minutes": "{{minutes}}m",
+  "monthly": "Lunar",
+  "now": "acum",
+  "remaining": "Rămas",
+  "reset": "Se resetează",
+  "retry": "Reîncercați",
+  "rolling": "Glisant",
+  "show": "Arată",
+  "update": "Actualizează",
+  "used": "Utilizare",
+  "weekly": "Săptămânal",
+  "bars": "Arată  ▰▰▱",
+  "threshold": "Notificări · %"
+}

@@ -1,0 +1,23 @@
+{
+  "alerts": "Ilmoitukset",
+  "connect": "Yhdistä",
+  "countdown": "Nollautuu {{duration}} kuluttua",
+  "days": "{{days}} pv {{hours}} h",
+  "error": "Käyttörajoja ei voitu ladata.",
+  "five": "5 tuntia",
+  "hours": "{{hours}} h {{minutes}} min",
+  "loading": "Ladataan",
+  "minutes": "{{minutes}} min",
+  "monthly": "Kuukausittain",
+  "now": "nyt",
+  "remaining": "Jäljellä",
+  "reset": "Nollautuu",
+  "retry": "Yritä uudelleen",
+  "rolling": "Liukuva",
+  "show": "Näytä",
+  "update": "Päivitä",
+  "used": "Käyttö",
+  "weekly": "Viikoittain",
+  "bars": "Näytä  ▰▰▱",
+  "threshold": "Ilmoitukset · %"
+}

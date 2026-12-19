@@ -1,0 +1,23 @@
+{
+  "alerts": "Bildirişlər",
+  "connect": "Qoş",
+  "countdown": "{{duration}} sonra sıfırlanır",
+  "days": "{{days}} gün {{hours}} saat",
+  "error": "İstifadə limitlərini yükləmək mümkün olmadı.",
+  "five": "5 saatlıq",
+  "hours": "{{hours}} saat {{minutes}} dəq",
+  "loading": "Yüklənir",
+  "minutes": "{{minutes}} dəq",
+  "monthly": "Aylıq",
+  "now": "indi",
+  "remaining": "Qalıb",
+  "reset": "Sıfırlanır",
+  "retry": "Təkrar cəhd et",
+  "rolling": "Sürüşən",
+  "show": "Göstər",
+  "update": "Yenilə",
+  "used": "İstifadə",
+  "weekly": "Həftəlik",
+  "bars": "Göstər  ▰▰▱",
+  "threshold": "Bildirişlər · %"
+}

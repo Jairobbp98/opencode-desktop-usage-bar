@@ -1,0 +1,23 @@
+{
+  "alerts": "Oznámení",
+  "connect": "Připojte se",
+  "countdown": "Obnoví se za {{duration}}",
+  "days": "{{days}} d {{hours}} h",
+  "error": "Limity využití se nepodařilo načíst.",
+  "five": "Pětihodinové",
+  "hours": "{{hours}} h {{minutes}} min",
+  "loading": "Načítání",
+  "minutes": "{{minutes}} min",
+  "monthly": "Měsíční",
+  "now": "teď",
+  "remaining": "Zbývá",
+  "reset": "Obnovení",
+  "retry": "Zkusit znovu",
+  "rolling": "Průběžný",
+  "show": "Zobrazit",
+  "update": "Aktualizovat",
+  "used": "Využití",
+  "weekly": "Týdenní",
+  "bars": "Zobrazit  ▰▰▱",
+  "threshold": "Oznámení · %"
+}

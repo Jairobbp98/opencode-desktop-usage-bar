@@ -1,0 +1,23 @@
+{
+  "alerts": "Upozornenia",
+  "connect": "Pripojiť",
+  "countdown": "Obnoví sa o {{duration}}",
+  "days": "{{days}} d {{hours}} h",
+  "error": "Limity využitia sa nepodarilo načítať.",
+  "five": "5-hodinový",
+  "hours": "{{hours}} h {{minutes}} min",
+  "loading": "Načítava sa",
+  "minutes": "{{minutes}} min",
+  "monthly": "Mesačne",
+  "now": "teraz",
+  "remaining": "Zostáva",
+  "reset": "Obnoví sa",
+  "retry": "Skúsiť znova",
+  "rolling": "Priebežne",
+  "show": "Zobraziť",
+  "update": "Aktualizovať",
+  "used": "Využitie",
+  "weekly": "Týždenne",
+  "bars": "Zobraziť  ▰▰▱",
+  "threshold": "Upozornenia · %"
+}

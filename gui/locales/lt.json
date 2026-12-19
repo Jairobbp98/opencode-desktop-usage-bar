@@ -1,0 +1,23 @@
+{
+  "alerts": "Pranešimai",
+  "connect": "Prisijunkite",
+  "countdown": "Atsinaujins po {{duration}}",
+  "days": "{{days}} d. {{hours}} val.",
+  "error": "Nepavyko įkelti naudojimo limitų.",
+  "five": "5 valandų",
+  "hours": "{{hours}} val. {{minutes}} min.",
+  "loading": "Įkeliama",
+  "minutes": "{{minutes}} min.",
+  "monthly": "Mėnesinis",
+  "now": "dabar",
+  "remaining": "Liko",
+  "reset": "Atsinaujina",
+  "retry": "Bandyti dar kartą",
+  "rolling": "Slankusis",
+  "show": "Rodyti",
+  "update": "Atnaujinti",
+  "used": "Naudojimas",
+  "weekly": "Savaitinis",
+  "bars": "Rodyti  ▰▰▱",
+  "threshold": "Pranešimai · %"
+}

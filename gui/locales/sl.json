@@ -1,0 +1,23 @@
+{
+  "alerts": "Obvestila",
+  "connect": "Povežite se",
+  "countdown": "Ponastavitev čez {{duration}}",
+  "days": "{{days}} d {{hours}} h",
+  "error": "Omejitev porabe ni bilo mogoče naložiti.",
+  "five": "5-urno",
+  "hours": "{{hours}} h {{minutes}} min",
+  "loading": "Nalaganje",
+  "minutes": "{{minutes}} min",
+  "monthly": "Mesečno",
+  "now": "zdaj",
+  "remaining": "Preostalo",
+  "reset": "Ponastavitev",
+  "retry": "Poskusi znova",
+  "rolling": "Drseče",
+  "show": "Pokaži",
+  "update": "Posodobi",
+  "used": "Poraba",
+  "weekly": "Tedensko",
+  "bars": "Pokaži  ▰▰▱",
+  "threshold": "Obvestila · %"
+}

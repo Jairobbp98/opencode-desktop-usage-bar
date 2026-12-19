@@ -1,0 +1,23 @@
+{
+  "alerts": "Thông báo",
+  "connect": "Kết nối",
+  "countdown": "Đặt lại sau {{duration}}",
+  "days": "{{days}} ngày {{hours}} giờ",
+  "error": "Không thể tải giới hạn sử dụng.",
+  "five": "5 giờ",
+  "hours": "{{hours}} giờ {{minutes}} phút",
+  "loading": "Đang tải",
+  "minutes": "{{minutes}} phút",
+  "monthly": "Hằng tháng",
+  "now": "vừa xong",
+  "remaining": "Còn lại",
+  "reset": "Đặt lại",
+  "retry": "Thử lại",
+  "rolling": "Cuốn chiếu",
+  "show": "Hiện",
+  "update": "Cập nhật",
+  "used": "Mức sử dụng",
+  "weekly": "Hằng tuần",
+  "bars": "Hiện  ▰▰▱",
+  "threshold": "Thông báo · %"
+}

@@ -1,0 +1,23 @@
+{
+  "alerts": "Varsler",
+  "connect": "Koble til",
+  "countdown": "Tilbakestilles om {{duration}}",
+  "days": "{{days}} d {{hours}} t",
+  "error": "Kunne ikke laste inn forbruksgrensene.",
+  "five": "5 timer",
+  "hours": "{{hours}} t {{minutes}} m",
+  "loading": "Laster",
+  "minutes": "{{minutes}} m",
+  "monthly": "Månedlig",
+  "now": "nå",
+  "remaining": "Igjen",
+  "reset": "Tilbakestilles",
+  "retry": "Prøv på nytt",
+  "rolling": "Løpende",
+  "show": "Vis",
+  "update": "Oppdater",
+  "used": "Forbruk",
+  "weekly": "Ukentlig",
+  "bars": "Vis  ▰▰▱",
+  "threshold": "Varsler · %"
+}

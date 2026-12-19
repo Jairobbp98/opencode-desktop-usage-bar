@@ -1,0 +1,23 @@
+{
+  "alerts": "اطلاعات",
+  "connect": "جڑیں۔",
+  "countdown": "⁨{{duration}}⁩ میں ری سیٹ",
+  "days": "⁨{{days}}⁩d ⁨{{hours}}⁩h",
+  "error": "استعمال کی حدیں لوڈ نہیں ہو سکیں۔",
+  "five": "5 گھنٹے",
+  "hours": "⁨{{hours}}⁩h ⁨{{minutes}}⁩m",
+  "loading": "لوڈ ہو رہا ہے۔",
+  "minutes": "⁨{{minutes}}⁩m",
+  "monthly": "ماہانہ",
+  "now": "ابھی",
+  "remaining": "باقی",
+  "reset": "ری سیٹ",
+  "retry": "دوبارہ کوشش کریں۔",
+  "rolling": "مسلسل",
+  "show": "دکھائیں۔",
+  "update": "اپ ڈیٹ کریں",
+  "used": "استعمال",
+  "weekly": "ہفتہ وار",
+  "bars": "دکھائیں۔  ▰▰▱",
+  "threshold": "اطلاعات · %"
+}

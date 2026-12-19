@@ -1,0 +1,23 @@
+{
+  "alerts": "Notificacions",
+  "connect": "Connecta't",
+  "countdown": "Es restableix d'aquí a {{duration}}",
+  "days": "{{days}} d {{hours}} h",
+  "error": "No s'han pogut carregar els límits d'ús.",
+  "five": "5 hores",
+  "hours": "{{hours}} h {{minutes}} min",
+  "loading": "Carregant",
+  "minutes": "{{minutes}} min",
+  "monthly": "Mensual",
+  "now": "ara",
+  "remaining": "Restant",
+  "reset": "Es restableix",
+  "retry": "Torna-ho a provar",
+  "rolling": "Continu",
+  "show": "Mostra",
+  "update": "Actualitza",
+  "used": "Ús",
+  "weekly": "Setmanal",
+  "bars": "Mostra  ▰▰▱",
+  "threshold": "Notificacions · %"
+}

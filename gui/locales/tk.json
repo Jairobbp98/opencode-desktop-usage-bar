@@ -1,0 +1,23 @@
+{
+  "alerts": "Bildirişler",
+  "connect": "Birikdiriň",
+  "countdown": "{{duration}} soň täzelenýär",
+  "days": "{{days}} gün {{hours}} sag",
+  "error": "Ulanyş limitlerini ýükläp bolmady.",
+  "five": "5 sagatlyk",
+  "hours": "{{hours}} sag {{minutes}} min",
+  "loading": "Adingüklemek",
+  "minutes": "{{minutes}} min",
+  "monthly": "Aýlyk",
+  "now": "häzir",
+  "remaining": "Galan",
+  "reset": "Täzelenýär",
+  "retry": "Gaýtadan synanyşyň",
+  "rolling": "Süýşýän",
+  "show": "Görkez",
+  "update": "Täzele",
+  "used": "Ulanylyş",
+  "weekly": "Hepdelik",
+  "bars": "Görkez  ▰▰▱",
+  "threshold": "Bildirişler · %"
+}

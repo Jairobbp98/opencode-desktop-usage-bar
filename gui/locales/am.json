@@ -1,0 +1,23 @@
+{
+  "alerts": "ማሳወቂያዎች",
+  "connect": "አገናኝ",
+  "countdown": "በ{{duration}} ውስጥ ዳግም ይጀምራል",
+  "days": "{{days}}ቀ {{hours}}ሰዓ",
+  "error": "የአጠቃቀም ገደቦችን መጫን አልተቻለም።",
+  "five": "የ5 ሰዓት",
+  "hours": "{{hours}}ሰዓ {{minutes}}ደ",
+  "loading": "በመጫን ላይ",
+  "minutes": "{{minutes}}ደ",
+  "monthly": "ወርሃዊ",
+  "now": "አሁን",
+  "remaining": "የቀረ",
+  "reset": "ዳግም ይጀምራል",
+  "retry": "እንደገና ሞክር",
+  "rolling": "ተንቀሳቃሽ",
+  "show": "አሳይ",
+  "update": "አዘምን",
+  "used": "አጠቃቀም",
+  "weekly": "ሳምንታዊ",
+  "bars": "አሳይ  ▰▰▱",
+  "threshold": "ማሳወቂያዎች · %"
+}

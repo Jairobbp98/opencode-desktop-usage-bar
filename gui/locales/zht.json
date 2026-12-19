@@ -1,0 +1,23 @@
+{
+  "alerts": "通知",
+  "connect": "連線",
+  "countdown": "{{duration}} 後重設",
+  "days": "{{days}}天{{hours}}小時",
+  "error": "無法載入用量限制。",
+  "five": "5 小時",
+  "hours": "{{hours}}小時{{minutes}}分鐘",
+  "loading": "載入中",
+  "minutes": "{{minutes}}分鐘",
+  "monthly": "每月",
+  "now": "剛剛",
+  "remaining": "剩餘",
+  "reset": "重設",
+  "retry": "重試",
+  "rolling": "滾動",
+  "show": "顯示",
+  "update": "更新",
+  "used": "用量",
+  "weekly": "每週",
+  "bars": "顯示  ▰▰▱",
+  "threshold": "通知 · %"
+}

@@ -1,0 +1,23 @@
+{
+  "alerts": "Paziņojumi",
+  "connect": "Pievienoties",
+  "countdown": "Atiestatās pēc {{duration}}",
+  "days": "{{days}} d {{hours}} h",
+  "error": "Neizdevās ielādēt lietojuma limitus.",
+  "five": "5 stundu",
+  "hours": "{{hours}} h {{minutes}} min",
+  "loading": "Ielādējas",
+  "minutes": "{{minutes}} min",
+  "monthly": "Mēneša",
+  "now": "tagad",
+  "remaining": "Atlicis",
+  "reset": "Atiestatās",
+  "retry": "Mēģināt vēlreiz",
+  "rolling": "Slīdošais",
+  "show": "Rādīt",
+  "update": "Atjaunināt",
+  "used": "Lietojums",
+  "weekly": "Nedēļas",
+  "bars": "Rādīt  ▰▰▱",
+  "threshold": "Paziņojumi · %"
+}

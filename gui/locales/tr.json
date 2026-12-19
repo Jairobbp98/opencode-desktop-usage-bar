@@ -1,0 +1,23 @@
+{
+  "alerts": "Bildirimler",
+  "connect": "Bağlan",
+  "countdown": "{{duration}} içinde sıfırlanır",
+  "days": "{{days}} g {{hours}} sa",
+  "error": "Kullanım sınırları yüklenemedi.",
+  "five": "5 saatlik",
+  "hours": "{{hours}} sa {{minutes}} dk",
+  "loading": "Yükleniyor",
+  "minutes": "{{minutes}} dk",
+  "monthly": "Aylık",
+  "now": "şimdi",
+  "remaining": "Kalan",
+  "reset": "Sıfırlanma",
+  "retry": "Yeniden dene",
+  "rolling": "Kayan",
+  "show": "Göster",
+  "update": "Güncelle",
+  "used": "Kullanım",
+  "weekly": "Haftalık",
+  "bars": "Göster  ▰▰▱",
+  "threshold": "Bildirimler · %"
+}

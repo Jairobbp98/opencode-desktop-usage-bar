@@ -1,0 +1,23 @@
+{
+  "alerts": "Notifikasi",
+  "connect": "Sambung",
+  "countdown": "Ditetapkan semula dalam {{duration}}",
+  "days": "{{days}}h {{hours}}j",
+  "error": "Had penggunaan tidak dapat dimuatkan.",
+  "five": "5 jam",
+  "hours": "{{hours}}j {{minutes}}m",
+  "loading": "Memuatkan",
+  "minutes": "{{minutes}}m",
+  "monthly": "Bulanan",
+  "now": "sekarang",
+  "remaining": "Baki",
+  "reset": "Ditetapkan semula",
+  "retry": "Cuba semula",
+  "rolling": "Bergulir",
+  "show": "Tunjukkan",
+  "update": "Kemas kini",
+  "used": "Penggunaan",
+  "weekly": "Mingguan",
+  "bars": "Tunjukkan  ▰▰▱",
+  "threshold": "Notifikasi · %"
+}

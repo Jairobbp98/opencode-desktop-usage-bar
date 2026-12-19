@@ -1,0 +1,23 @@
+{
+  "alerts": "Fráboðanir",
+  "connect": "Samband",
+  "countdown": "Nullstillast um {{duration}}",
+  "days": "{{days}}d {{hours}}t",
+  "error": "Nýtslumørkini kundu ikki heintast.",
+  "five": "5 tímar",
+  "hours": "{{hours}}t {{minutes}}m",
+  "loading": "Innlesing",
+  "minutes": "{{minutes}}m",
+  "monthly": "Mánaðarliga",
+  "now": "nú",
+  "remaining": "Eftir",
+  "reset": "Nullstillast",
+  "retry": "Royn aftur",
+  "rolling": "Rullandi",
+  "show": "Vís",
+  "update": "Dagfør",
+  "used": "Nýtsla",
+  "weekly": "Vikuliga",
+  "bars": "Vís  ▰▰▱",
+  "threshold": "Fráboðanir · %"
+}

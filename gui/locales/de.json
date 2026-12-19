@@ -1,0 +1,23 @@
+{
+  "alerts": "Benachrichtigungen",
+  "connect": "Verbinden",
+  "countdown": "Wird in {{duration}} zurückgesetzt",
+  "days": "{{days}} T {{hours}} Std.",
+  "error": "Nutzungslimits konnten nicht geladen werden.",
+  "five": "5 Stunden",
+  "hours": "{{hours}} Std. {{minutes}} Min.",
+  "loading": "Wird geladen",
+  "minutes": "{{minutes}} Min.",
+  "monthly": "Monatlich",
+  "now": "jetzt",
+  "remaining": "Verbleibend",
+  "reset": "Zurückgesetzt",
+  "retry": "Versuchen Sie es noch einmal",
+  "rolling": "Fortlaufend",
+  "show": "Zeigen",
+  "update": "Aktualisieren",
+  "used": "Nutzung",
+  "weekly": "Wöchentlich",
+  "bars": "Zeigen  ▰▰▱",
+  "threshold": "Benachrichtigungen · %"
+}

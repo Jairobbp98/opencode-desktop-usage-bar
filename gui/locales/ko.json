@@ -1,0 +1,23 @@
+{
+  "alerts": "알림",
+  "connect": "연결",
+  "countdown": "{{duration}} 후 초기화",
+  "days": "{{days}}일 {{hours}}시간",
+  "error": "사용 한도를 불러올 수 없습니다.",
+  "five": "5시간",
+  "hours": "{{hours}}시간 {{minutes}}분",
+  "loading": "로딩 중",
+  "minutes": "{{minutes}}분",
+  "monthly": "월간",
+  "now": "지금",
+  "remaining": "남음",
+  "reset": "초기화",
+  "retry": "재시도",
+  "rolling": "롤링",
+  "show": "보기",
+  "update": "업데이트",
+  "used": "사용량",
+  "weekly": "주간",
+  "bars": "보기  ▰▰▱",
+  "threshold": "알림 · %"
+}

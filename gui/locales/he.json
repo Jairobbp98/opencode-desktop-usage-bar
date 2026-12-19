@@ -1,0 +1,23 @@
+{
+  "alerts": "התראות",
+  "connect": "התחבר",
+  "countdown": "מתאפס בעוד ⁨{{duration}}⁩",
+  "days": "⁨{{days}}⁩ ימ׳ ⁨{{hours}}⁩ ש׳",
+  "error": "לא ניתן היה לטעון את מגבלות השימוש.",
+  "five": "5 שעות",
+  "hours": "⁨{{hours}}⁩ ש׳ ⁨{{minutes}}⁩ דק׳",
+  "loading": "טוען",
+  "minutes": "⁨{{minutes}}⁩ דק׳",
+  "monthly": "חודשי",
+  "now": "עכשיו",
+  "remaining": "נותר",
+  "reset": "איפוס",
+  "retry": "ניסיון חוזר",
+  "rolling": "מתגלגל",
+  "show": "הצגה",
+  "update": "עדכון",
+  "used": "שימוש",
+  "weekly": "שבועי",
+  "bars": "הצגה  ▰▰▱",
+  "threshold": "התראות · %"
+}

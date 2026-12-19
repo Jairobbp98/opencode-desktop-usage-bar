@@ -1,0 +1,23 @@
+{
+  "alerts": "Notifiche",
+  "connect": "Connetti",
+  "countdown": "Si azzera tra {{duration}}",
+  "days": "{{days}}g {{hours}}h",
+  "error": "Impossibile caricare i limiti di utilizzo.",
+  "five": "5 ore",
+  "hours": "{{hours}}h {{minutes}}m",
+  "loading": "Caricamento",
+  "minutes": "{{minutes}}m",
+  "monthly": "Mensile",
+  "now": "ora",
+  "remaining": "Rimanente",
+  "reset": "Si azzera",
+  "retry": "Riprova",
+  "rolling": "Continuo",
+  "show": "Mostra",
+  "update": "Aggiorna",
+  "used": "Utilizzo",
+  "weekly": "Settimanale",
+  "bars": "Mostra  ▰▰▱",
+  "threshold": "Notifiche · %"
+}

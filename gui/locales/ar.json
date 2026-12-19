@@ -1,0 +1,23 @@
+{
+  "alerts": "الإشعارات",
+  "connect": "اتصال",
+  "countdown": "تتم إعادة التعيين خلال ⁨{{duration}}⁩",
+  "days": "⁨{{days}}⁩ ي ⁨{{hours}}⁩ س",
+  "error": "تعذّر تحميل حدود الاستخدام.",
+  "five": "كل 5 ساعات",
+  "hours": "⁨{{hours}}⁩ س ⁨{{minutes}}⁩ د",
+  "loading": "جارٍ التحميل",
+  "minutes": "⁨{{minutes}}⁩ د",
+  "monthly": "شهري",
+  "now": "الآن",
+  "remaining": "المتبقي",
+  "reset": "إعادة التعيين",
+  "retry": "إعادة المحاولة",
+  "rolling": "متجدد",
+  "show": "إظهار",
+  "update": "تحديث",
+  "used": "الاستخدام",
+  "weekly": "أسبوعي",
+  "bars": "إظهار  ▰▰▱",
+  "threshold": "الإشعارات · %"
+}

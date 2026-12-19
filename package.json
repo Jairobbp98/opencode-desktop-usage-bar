@@ -1,0 +1,8 @@
+{
+  "name": "opencode-desktop-usage-bar",
+  "version": "1.2.1",
+  "private": true,
+  "exports": { "./gui-experimental": "./gui/plugin.toml" },
+  "files": ["gui"],
+  "scripts": { "test": "node --test test.cjs" }
+}

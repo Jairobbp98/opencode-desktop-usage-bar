@@ -1,0 +1,23 @@
+{
+  "alerts": "Meddelelser",
+  "connect": "Forbind",
+  "countdown": "Nulstilles om {{duration}}",
+  "days": "{{days}}d {{hours}}t",
+  "error": "Forbrugsgrænserne kunne ikke indlæses.",
+  "five": "5-timers",
+  "hours": "{{hours}}t {{minutes}}m",
+  "loading": "Indlæser",
+  "minutes": "{{minutes}}m",
+  "monthly": "Månedlig",
+  "now": "nu",
+  "remaining": "Tilbage",
+  "reset": "Nulstilles",
+  "retry": "Prøv igen",
+  "rolling": "Løbende",
+  "show": "Vis",
+  "update": "Opdater",
+  "used": "Forbrug",
+  "weekly": "Ugentlig",
+  "bars": "Vis  ▰▰▱",
+  "threshold": "Meddelelser · %"
+}

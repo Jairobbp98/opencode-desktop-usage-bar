@@ -1,0 +1,23 @@
+{
+  "alerts": "Obavijesti",
+  "connect": "Poveži se",
+  "countdown": "Resetira se za {{duration}}",
+  "days": "{{days}} d {{hours}} h",
+  "error": "Nije moguće učitati ograničenja potrošnje.",
+  "five": "5-satno",
+  "hours": "{{hours}} h {{minutes}} min",
+  "loading": "Učitavanje",
+  "minutes": "{{minutes}} min",
+  "monthly": "Mjesečno",
+  "now": "sada",
+  "remaining": "Preostalo",
+  "reset": "Resetira se",
+  "retry": "Pokušaj ponovno",
+  "rolling": "Klizno",
+  "show": "Prikaži",
+  "update": "Ažuriraj",
+  "used": "Potrošnja",
+  "weekly": "Tjedno",
+  "bars": "Prikaži  ▰▰▱",
+  "threshold": "Obavijesti · %"
+}

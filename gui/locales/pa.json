@@ -1,0 +1,23 @@
+{
+  "alerts": "نوٹیفکیشن",
+  "connect": "منسلک کرو",
+  "countdown": "⁨{{duration}}⁩ وچ ری سیٹ",
+  "days": "⁨{{days}}⁩d ⁨{{hours}}⁩h",
+  "error": "ورتوں دیاں حداں لوڈ نئیں ہو سکیاں۔",
+  "five": "5 گھنٹے",
+  "hours": "⁨{{hours}}⁩h ⁨{{minutes}}⁩m",
+  "loading": "لوڈ ہو رہیا اے",
+  "minutes": "⁨{{minutes}}⁩m",
+  "monthly": "مہینہ وار",
+  "now": "ہنے",
+  "remaining": "باقی",
+  "reset": "ری سیٹ",
+  "retry": "دوبارہ کوشش کرو۔",
+  "rolling": "رولنگ",
+  "show": "دکھائیں۔",
+  "update": "اپڈیٹ کرو",
+  "used": "ورتوں",
+  "weekly": "ہفتہ وار",
+  "bars": "دکھائیں۔  ▰▰▱",
+  "threshold": "نوٹیفکیشن · %"
+}

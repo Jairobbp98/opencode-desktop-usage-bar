@@ -1,0 +1,23 @@
+{
+  "alerts": "Meldingen",
+  "connect": "Verbinden",
+  "countdown": "Reset over {{duration}}",
+  "days": "{{days}}d {{hours}}u",
+  "error": "Gebruikslimieten konden niet worden geladen.",
+  "five": "5 uur",
+  "hours": "{{hours}}u {{minutes}}m",
+  "loading": "Laden",
+  "minutes": "{{minutes}}m",
+  "monthly": "Maandelijks",
+  "now": "nu",
+  "remaining": "Resterend",
+  "reset": "Volgende reset",
+  "retry": "Opnieuw proberen",
+  "rolling": "Doorlopend",
+  "show": "Toon",
+  "update": "Bijwerken",
+  "used": "Gebruik",
+  "weekly": "Wekelijks",
+  "bars": "Toon  ▰▰▱",
+  "threshold": "Meldingen · %"
+}
