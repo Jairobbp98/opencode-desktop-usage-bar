@@ -29,5 +29,6 @@
   "gitClean": "Sin cambios pendientes",
   "gitUnknown": "Estado del repositorio no disponible",
   "gitRepositories": "{{count}} repos",
-  "gitBack": "Volver a los repositorios"
+  "gitBack": "Volver a los repositorios",
+  "gitLastCommit": "Último commit"
 }

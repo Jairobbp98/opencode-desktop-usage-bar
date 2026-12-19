@@ -29,6 +29,14 @@ async function localGit(process, directory, exactRoot = false) {
     const entries = status.stdout.split("\0").filter(Boolean)
     const head = entries.find(line => line.startsWith("# branch.head "))?.slice(14)
     const oid = entries.find(line => line.startsWith("# branch.oid "))?.slice(13)
+    const commit = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(oid) ? oid.slice(0, 8) : undefined
+    let commitSubject
+    if (commit) {
+        // Read the same commit reported by status even if HEAD moves during the refresh.
+        const message = await run(["log","-1","--format=%s","--encoding=UTF-8","--no-notes",
+            "--no-show-signature",oid,"--"]).catch(() => null)
+        if (message?.ok) commitSubject = message.stdout.trim() || undefined
+    }
     const remotes = config.ok ? config.stdout.split(/\r?\n/).map(line =>
         line.match(/^remote\.(.+)\.url (.+)$/)).filter(Boolean) : []
     const upstream = entries.find(line => line.startsWith("# branch.upstream "))?.slice(18)
@@ -37,7 +45,8 @@ async function localGit(process, directory, exactRoot = false) {
     return {
         name:folderName(rootPath),
         branch:head === "(detached)" ? null : head,
-        commit:oid?.slice(0, 8),
+        commit,
+        commitSubject,
         dirty:entries.some(line => /^[12u?] /.test(line)),
         remote:remote ? `${remote[1]} · ${remoteAddress(remote[2])}` : null
     }
