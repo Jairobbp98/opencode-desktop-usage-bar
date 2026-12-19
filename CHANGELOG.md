@@ -3,6 +3,8 @@
 ## Sin publicar
 
 - El panel de Git usa un fondo opaco para que el editor no dificulte la lectura.
+- Las tarjetas de cuotas y de Git tienen un fondo opaco y un borde visible en ambos temas.
+- La barra oculta las suscripciones sin cuota confirmada y la flecha de actualización gira al pulsarla.
 
 ## [1.2.1](https://github.com/Jairobbp98/opencode-desktop-usage-bar/releases/tag/v1.2.1)
 

@@ -8,28 +8,33 @@ async function readCodex(processService) {
         stdin: JSON.stringify({id:1, method:"initialize", params:{clientInfo}}) + "\n"
     })
     let answer
+    let failure = "error"
     let partial = ""
     child.Output.Connect((stream, chunk) => {
         if (stream !== "stdout") return
         const lines = (partial + chunk).split("\n")
-        partial = ""
+        partial = lines.pop()
         for (const line of lines) {
-            if (!line.trim()) continue
             let msg
-            try { msg = JSON.parse(line) } catch {
-                if (line === lines[lines.length-1] && line.length < 65536) partial = line
-                continue
-            }
-            if (msg.id === 1 && !msg.error) {
-                child.Write('{"method":"initialized"}\n{"id":2,"method":"account/rateLimits/read","params":{}}\n')
-            } else if (msg.id === 2 || msg.id === 1) {
+            try { msg = JSON.parse(line) } catch { continue }
+            if (msg?.id === 1 && !msg.error) {
+                child.Write('{"method":"initialized"}\n{"id":2,"method":"account/read","params":{"refreshToken":false}}\n')
+            } else if (msg?.id === 2 && msg.result) {
+                const account = msg.result.account
+                if (account?.type === "chatgpt" && account.planType !== "free") {
+                    child.Write('{"id":3,"method":"account/rateLimits/read","params":{}}\n')
+                } else {
+                    failure = "connect"
+                    child.Kill()
+                }
+            } else if ([1,2,3].includes(msg?.id)) {
                 answer = msg.result
                 child.Kill()
             }
         }
     })
     const exit = await child.WaitAsync()
-    if (!answer) throw new Error(exit.timedOut ? "error" : "connect")
+    if (!answer) throw new Error(exit.timedOut ? "error" : failure)
     return limits.codex(answer)
 }
 

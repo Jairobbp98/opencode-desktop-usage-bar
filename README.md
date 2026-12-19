@@ -46,11 +46,11 @@ Para actualizar, reemplaza los archivos de `usage-bar` con los del ZIP nuevo. Pa
 | **Consumo o saldo restante** | Cambia el sentido del porcentaje y del medidor. |
 | **Indicadores y avisos** | Elige proveedores visibles, medidores, tiempo hasta el reinicio y avisos por umbral. |
 
-Un `—` indica que no hay datos. Abre el panel del proveedor para consultar el motivo o reintentar. Las cuotas pertenecen a la instalación local y siguen a la vista en chats de otros servidores.
+La barra solo muestra las suscripciones habilitadas cuya cuota pudo confirmar. Si una consulta falla temporalmente, el panel conserva la última lectura y permite reintentar. Las cuotas pertenecen a la instalación local y siguen a la vista en chats de otros servidores.
 
 ## Cuentas y permisos
 
-- **Codex** usa `codex app-server` y la cuenta activa de Codex CLI, que puede ser distinta de la cuenta de OpenCode.
+- **Codex** usa `codex app-server` y el plan de ChatGPT activo en Codex CLI, que puede ser distinto de la cuenta de OpenCode. No muestra cuentas gratuitas ni conexiones por clave de API.
 - **Claude** usa la conexión OAuth de Anthropic configurada en OpenCode. El token se envía únicamente al endpoint de uso de Anthropic; una clave de API no proporciona esta cuota.
 - **OpenCode Go** consulta el servicio local de OpenCode mediante `/api/experimental/usage/limits`.
 - **Git** realiza consultas de solo lectura. Para chats en otro servidor, consulta la rama y el estado de la ubicación del chat mediante la API VCS del servidor. En repositorios locales, muestra el remoto sin credenciales ni parámetros de URL.
