@@ -189,6 +189,7 @@ module.exports = plugin.defineWindow(ctx => {
     const gitBranch = repo => repo.branch || `${t("detached")}${repo.commit ? ` · ${repo.commit}` : ""}`
     const gitStatus = repo => t(repo.dirty == null ? "gitUnknown" : repo.dirty ? "gitDirty" : "gitClean")
     const gitCount = () => t("gitRepositories",{count:i18n.Number(repositories.length)})
+    const gitPanelWidth = 310
     const gitAnchor = {anchorKey:"usage-git",triggerKey:"usage-git",side:"top",align:"start",gap:6}
     const gitIcon = (name,color="icon-weak",size=13) => ui.icon(`usage-${name}`,{size,color,shrink:false})
     const repoIcon = () => ui.row({w:28,h:28,shrink:false,align:"center",justify:"center",
@@ -241,8 +242,13 @@ module.exports = plugin.defineWindow(ctx => {
             ])
         ])
     }})
+    function gitPanel(gap, children) {
+        // Some themes supply translucent surfaces; keep editor text from showing through.
+        const fill = `${theme.Resolve("surface-1").slice(0,7)}FF`
+        return ui.col({maxW:gitPanelWidth,pad:12,gap,fill,radius:8},children)
+    }
     function gitDetails(repo, back) {
-        return ui.col({pad:12,gap:8},[
+        return gitPanel(8,[
             ...(back ? [ui.button({key:"git-back",text:t("gitBack"),size:"small",variant:"ghost",
                 onPress:() => popover.Open({id:"git",...gitAnchor})})] : []),
             ...(repo ? [
@@ -253,9 +259,9 @@ module.exports = plugin.defineWindow(ctx => {
             ] : [text(t("gitUnknown"),"text-weak")])
         ])
     }
-    ctx.AddPopover({id:"git",width:310,render() {
+    ctx.AddPopover({id:"git",width:gitPanelWidth,render() {
         if (repositories.length < 2) return repositories[0] ? gitDetails(repositories[0],false) : null
-        return ui.col({pad:12,gap:6},[
+        return gitPanel(6,[
             ui.row({align:"center",gap:8},[gitIcon("repository","text-strong",16),text(gitCount(),"text-strong",14)]),
             ui.col({maxH:300,scrollY:true,gap:3},repositories.map(repo =>
                 ui.row({key:`git-repo-${repo.name}`,role:"button",focusable:true,radius:4,pad:6,
@@ -271,7 +277,7 @@ module.exports = plugin.defineWindow(ctx => {
             ))
         ])
     }})
-    ctx.AddPopover({id:"git-details",width:310,render(_view,props) {
+    ctx.AddPopover({id:"git-details",width:gitPanelWidth,render(_view,props) {
         return gitDetails(repositories.find(repo => repo.name === props.data?.name),true)
     }})
 

@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## Sin publicar
+
+- El panel de Git usa un fondo opaco para que el editor no dificulte la lectura.
+
 ## [1.2.1](https://github.com/Jairobbp98/opencode-desktop-usage-bar/releases/tag/v1.2.1)
 
 ### Cambios

@@ -91,7 +91,8 @@ function testWindow({preferences={},session=null,process,workspace,request}={}) 
         Servers:{List:()=>[]},Process:process,Workspace:workspace,
         Store:{Value:()=>({Get:()=>state.saved ?? {codex:false,claude:false,...preferences},Changed:storeChanged,
             Set(value){state.saved=value;storeChanged.Fire(value)}})},
-        System:{Now:()=>state.time},Theme:{IsDark:()=>state.dark,Changed:signal},
+        System:{Now:()=>state.time},Theme:{IsDark:()=>state.dark,Changed:signal,
+            Resolve:()=>state.dark ? "#24242ACC" : "#F6F6F9CC"},
         Popover:{IsOpen:id=>state.popover?.id === id,Open:spec=>state.popover=spec,
             Toggle:spec=>state.popover=state.popover?.id === spec.id ? null : spec,
             Close:()=>state.popover=null},
@@ -231,11 +232,19 @@ test("Una carpeta contenedora agrupa solo repositorios de primer nivel",async()=
     git.onPress()
     assert.equal(window.state.popover.id,"git")
     const panel=window.panels.git.render()
+    assert.equal(panel.args[0].fill,"#24242AFF")
+    assert.equal(panel.args[0].opacity,undefined)
     assert.match(control(panel,"git-repo-api").label,/api-main.*Cambios sin confirmar/)
     assert.match(control(panel,"git-repo-web").label,/web-main.*Sin cambios pendientes/)
     control(panel,"git-repo-web").onPress()
     const details=window.panels["git-details"].render({},window.state.popover)
+    assert.equal(details.args[0].fill,panel.args[0].fill)
+    assert.equal(details.args[0].opacity,undefined)
+    assert.equal(details.args[0].maxW,window.panels["git-details"].width)
     assert.match(JSON.stringify(details),/https:\/\/example\.test\/web\.git/)
+    window.state.dark=false
+    assert.equal(window.panels.git.render().args[0].fill,"#F6F6F9FF")
+    assert.equal(window.panels["git-details"].render({},window.state.popover).args[0].fill,"#F6F6F9FF")
     control(details,"git-back").onPress()
     assert.equal(window.state.popover.id,"git")
     assert.ok(!operations.includes(nested))
@@ -247,6 +256,7 @@ test("Una carpeta contenedora agrupa solo repositorios de primer nivel",async()=
     roots.delete(`${directory}/web`)
     await window.route({serverId:"local",directory})
     assert.equal(control(window.bar(),"usage-git").label,"Git · api-main · Cambios sin confirmar")
+    assert.equal(window.panels.git.render().args[0].fill,"#F6F6F9FF")
     roots.delete(api)
     await window.route({serverId:"local",directory})
     assert.equal(control(window.bar(),"usage-git"),undefined)
