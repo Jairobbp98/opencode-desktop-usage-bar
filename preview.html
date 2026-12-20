@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Usage Bar · Vista previa</title>
+<title>OpenCode Usage Tools · Bottom bar preview</title>
+<link rel="icon" href="docs/icon.svg">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#121212;color:#eee;font:14px "Segoe UI",sans-serif;display:grid;place-items:center;min-height:100svh}
@@ -52,29 +53,29 @@ select{background:#202020;color:white;font:inherit;padding:6px;max-width:110px}
 @supports not selector(:popover-open){[popover]:not(.\:popover-open){display:none}}
 </style>
 <main>
-<header><strong>Usage Bar</strong> Datos simulados <select aria-label="Idioma del plugin"></select><button id="theme">Ver tema claro</button></header>
-<article>Escribe un mensaje…
+<header><strong>Usage Bottom Bar</strong> Sample data <select aria-label="Plugin language"></select><button id="theme">Light theme</button></header>
+<article>Write a message…
 <footer><span>＋　Build ⌄　 GPT-6.3 Astra ⌄</span><b>↑</b></footer>
 </article>
-<nav aria-label="Estado del proyecto y cuotas">
-  <button class="branch" id="branch-button" type="button" commandfor="git" command="toggle-popover" aria-label="Git · feature/pagos-recurrentes">
-    <svg class="status-icon" aria-hidden="true"></svg><span>feature/pagos-recurrentes</span><b class="dirty" aria-hidden="true">•</b>
+<nav aria-label="Project status and usage">
+  <button class="branch" id="branch-button" type="button" commandfor="git" command="toggle-popover" aria-label="Git · feature/subscriptions">
+    <svg class="status-icon" aria-hidden="true"></svg><span>feature/subscriptions</span><b class="dirty" aria-hidden="true">•</b>
   </button>
   <div class="quota-controls">
-    <button id="preferences-button" type="button" commandfor="preferences" command="toggle-popover" aria-label="Ajustes de Usage Bar"><svg class="status-icon" aria-hidden="true"></svg></button>
+    <button id="preferences-button" type="button" commandfor="preferences" command="toggle-popover" aria-label="Usage Tools settings"><svg class="status-icon" aria-hidden="true"></svg></button>
   </div>
 </nav>
 </main>
 <section id="git" popover>
-  <strong>tienda-demo</strong>
-  <div>feature/pagos-recurrentes</div>
-  <div>origin · github.com/example/tienda-demo</div>
-  <div class="git-state">Cambios sin confirmar</div>
+  <strong>demo-store</strong>
+  <div>feature/subscriptions</div>
+  <div>origin · github.com/example/demo-store</div>
+  <div class="git-state">Uncommitted changes</div>
 </section>
 <section id="preferences" popover>
-  <strong>Usage Bar</strong>
-  <fieldset><legend>Actualizar cuotas cada</legend><div class="intervals"></div></fieldset>
-  <div><label for="after-reply">Actualizar al terminar una respuesta</label><input id="after-reply" type="checkbox"></div>
+  <strong>Usage Bottom Bar</strong>
+  <fieldset><legend>Refresh quotas every</legend><div class="intervals"></div></fieldset>
+  <div><label for="after-reply">Refresh after a response</label><input id="after-reply" type="checkbox"></div>
 </section>
 <script type="module">
 if (!('commandForElement' in HTMLButtonElement.prototype)) await import('https://esm.run/invokers-polyfill')
@@ -86,10 +87,11 @@ for(const id of 'es en am ar az bg bn br bs ca cs da de dv dz el et fa fi fo fr 
   const lang=tag(id)
   select.add(new Option(new Intl.DisplayNames([lang],{type:'language'}).of(lang),id))
 }
+select.value='en'
 const theme=document.querySelector('#theme')
 theme.onclick=()=>{
   const light=document.documentElement.classList.toggle('light')
-  theme.textContent=light?'Ver tema oscuro':'Ver tema claro'
+  theme.textContent=light?'Dark theme':'Light theme'
   for (const img of document.images) img.src=img.src.replace(/-(light|dark)\.svg$/,light?'-light.svg':'-dark.svg')
 }
 const renderers=[]
@@ -140,7 +142,7 @@ for (const [name,icon,values] of [['Codex','openai',[48,72]],['Claude','anthropi
     const refresh=panel.querySelector('.refresh-button')
     const stamp=panel.querySelector('.stamp')
     const showStamp=()=>{stamp.textContent=`${t.lastUpdated}: ${formatStamp()}`}
-    refresh.title=t.update ?? 'Actualizar'
+    refresh.title=t.update ?? 'Refresh'
     refresh.setAttribute('aria-label',refresh.title)
     refresh.onclick=()=>{lastUpdated=new Date();showStamp()}
     showStamp()
@@ -157,7 +159,7 @@ select.onchange=async()=>{
     if(id===select.value) renderers.forEach(render=>render(catalog,tag(id)))
   }catch{
     select.hidden=true
-    renderers.forEach(render=>render({hours:'2 h 34 min',days:'{{days}} d',used:'Consumo',rolling:'Periodo actual',five:'5 horas',weekly:'Semanal',monthly:'Mensual',countdown:'Se restablece en {{duration}}',minutes:'{{minutes}} min',preferences:'Ajustes de Usage Bar',refreshEvery:'Actualizar cuotas cada',afterReply:'Actualizar al terminar una respuesta',gitDirty:'Cambios sin confirmar',lastUpdated:'Última consulta'},'es'))
+    renderers.forEach(render=>render({hours:'2h 34m',days:'{{days}}d',used:'Usage',rolling:'Rolling',five:'5-hour',weekly:'Weekly',monthly:'Monthly',countdown:'Resets in {{duration}}',minutes:'{{minutes}}m',preferences:'Usage Tools settings',refreshEvery:'Refresh quotas every',afterReply:'Refresh after a response',gitDirty:'Uncommitted changes',lastUpdated:'Last updated'},'en'))
   }
 }
 await select.onchange()

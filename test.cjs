@@ -1,8 +1,8 @@
 const test = require("node:test")
 const assert = require("node:assert/strict")
-const limits = require("./gui/limits")
-const providers = require("./gui/providers")
-const {localGit,localRepositories,serverGit} = require("./gui/git")
+const limits = require("./gui/tools/usage-bottom-bar/limits")
+const providers = require("./gui/tools/usage-bottom-bar/providers")
+const {localGit,localRepositories,serverGit} = require("./gui/tools/usage-bottom-bar/git")
 
 test("Codex: ventanas de 5 horas y semana, segundos a milisegundos",()=>{
     const rows = limits.codex({rateLimits:{primary:{usedPercent:11,resetsAt:1800000000,windowDurationMins:300},
@@ -50,18 +50,41 @@ test("Todos los catálogos conservan las claves base y las variables; las nuevas
         }
     }
 })
-test("Codex: procesa salida dividida y termina el proceso",async()=>{
+function codexProcess(account) {
     let output, stopped=false
     const child={Output:{Connect:fn=>output=fn},Kill:()=>stopped=true,
-        Write(msg){assert.match(msg,/account\/rateLimits\/read/);output("stdout",'{"id":2,"result":')
-            output("stdout",'{"rateLimits":{"primary":{"usedPercent":21}}}}\n')},
+        Write(msg){
+            if (msg.includes("account/read")) {
+                assert.match(msg,/"refreshToken":false/)
+                output("stdout",JSON.stringify({id:2,result:{account}})+"\n")
+                return
+            }
+            assert.equal(account?.type,"chatgpt")
+            assert.notEqual(account.planType,"free")
+            assert.match(msg,/account\/rateLimits\/read/)
+            output("stdout",'{"id":3,"result":')
+            output("stdout",'{"rateLimits":{"primary":{"usedPercent":21}}}}\n')
+        },
         async WaitAsync(){output("stdout",'{"id":1,"result":{}}\n');return {}}}
-    const api=providers({GetService:()=>({Spawn:()=>child})})
+    return {Spawn:()=>child,stopped:()=>stopped}
+}
+
+test("Codex: confirma el plan activo, procesa salida dividida y termina el proceso",async()=>{
+    const process=codexProcess({type:"chatgpt",planType:"plus"})
+    const api=providers({GetService:()=>process})
     assert.equal((await api.codex())[0].used,21)
-    assert.equal(stopped,true)
+    assert.ok(process.stopped())
 })
 
-function testWindow({preferences={},session=null,process,workspace,request}={}) {
+test("Codex no consulta cuotas sin una suscripción",async()=>{
+    for (const account of [null,{type:"apiKey"},{type:"chatgpt",planType:"free"}]) {
+        const process=codexProcess(account)
+        await assert.rejects(providers({GetService:()=>process}).codex(),/connect/)
+        assert.ok(process.stopped())
+    }
+})
+
+function testWindow({preferences={},session=null,process,workspace,request,http}={}) {
     const signal={Connect(){},Fire(){}}
     const withListener=()=>({
         Connect(fn){this.listener=fn},
@@ -71,7 +94,7 @@ function testWindow({preferences={},session=null,process,workspace,request}={}) 
     const events={}
     const storeChanged=withListener()
     const routedChanged=withListener()
-    const pending=[], panels={}
+    const pending=[], panels={}, timers=new Map()
     const slots=[]
     const services={
         I18n:{
@@ -88,7 +111,7 @@ function testWindow({preferences={},session=null,process,workspace,request}={}) 
         },
         Sessions:{Routed:()=>session,Changed:signal,RoutedChanged:routedChanged},
         Tabs:{List:()=>[],Changed:signal},
-        Servers:{List:()=>[]},Process:process,Workspace:workspace,
+        Servers:{List:()=>[]},Process:process,Workspace:workspace,Http:http,
         Store:{Value:()=>({Get:()=>state.saved ?? {codex:false,claude:false,...preferences},Changed:storeChanged,
             Set(value){state.saved=value;storeChanged.Fire(value)}})},
         System:{Now:()=>state.time},Theme:{IsDark:()=>state.dark,Changed:signal,
@@ -103,13 +126,16 @@ function testWindow({preferences={},session=null,process,workspace,request}={}) 
     const module={exports:{}}
     const load = name => name==="@opencode/plugin" ? {defineWindow:fn=>fn} :
         name==="@opencode/ui" ? ui : require("./gui/"+name.slice(2))
-    const task={defer:fn=>fn(),spawn:fn=>pending.push(fn()),delay(){}}
+    const task={defer:fn=>fn(),spawn:fn=>pending.push(fn()),delay:(seconds,fn)=>timers.set(seconds,fn)}
     const source=require("node:fs").readFileSync(`${__dirname}/gui/init.js`,"utf8")
     Function("module","require","task",source)(module,load,task)
-    module.exports({GetService:key=>services[key], CreateSignal:()=>signal,FocusChanged:signal,
+    const editor={Changed:withListener(),Text:()=>state.text ?? "",
+        SetText(text){state.text=text;this.Changed.Fire(text)}}
+    state.editor=editor
+    module.exports({GetService:key=>services[key], CreateSignal:()=>signal,FocusChanged:signal,CreateEditor:()=>editor,
         AddSlot:s=>slots.push(s),AddSettingsPage:s=>page=s,AddPopover:p=>panels[p.id]=p})
     return {state,events,panels,page,bar:(width=600)=>slots[0].render({},{width,server:"workspace-server"}),
-        pending,route(next){session=next;return routedChanged.Fire(next)}}
+        pending,runTimer:seconds=>timers.get(seconds)(),route(next){session=next;return routedChanged.Fire(next)}}
 }
 
 function control(node, key) {
@@ -117,6 +143,93 @@ function control(node, key) {
     if (node?.args?.[0]?.key === key) return node.args[0]
     return node?.args && control(node.args,key)
 }
+
+test("Settings preserve old preferences and hide dependent options",()=>{
+    const {page,state}=testWindow({preferences:{threshold:95,remaining:true,interval:15}})
+    const get=key=>control(page.render(),key)
+    assert.equal(get("remaining").value,"true")
+    assert.ok(!get("threshold"))
+    get("alerts").onChange({checked:true})
+    assert.equal(get("threshold").value,"95")
+    get("remaining").onChange({value:"false"})
+    assert.equal(state.saved.remaining,false)
+    get("visible").onChange({checked:false})
+    assert.ok(!get("interval"))
+    assert.ok(get("behavior"))
+    get("visible").onChange({checked:true})
+    assert.equal(get("interval").value,"15")
+})
+
+test("Behavior safely creates, preserves and reloads local instructions",async t=>{
+    const fs=require("node:fs")
+    const path=require("node:path")
+    const {spawnSync}=require("node:child_process")
+    const dir=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"usage-tools-"))
+    t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+    const file=path.join(dir,"opencode","AGENTS.md")
+    let calls=0
+    const service={async RunAsync({program,args,stdin}){
+        calls++
+        assert.equal(program,"node")
+        assert.ok(!args.join("").includes("private draft"))
+        const result=spawnSync(process.execPath,args,{
+            input:stdin,encoding:"utf8",env:{...process.env,XDG_CONFIG_HOME:dir,HOME:dir,USERPROFILE:dir}
+        })
+        return {ok:result.status===0,stdout:result.stdout}
+    }}
+    const {state,page,pending}=testWindow({process:service})
+    const get=key=>control(page.render(),key)
+    const click=async key=>{get(key).onPress();await Promise.all(pending)}
+    assert.equal(calls,0)
+    await click("behavior")
+    assert.ok(!fs.existsSync(file))
+    assert.ok(get("save").disabled)
+    const draft="private draft ${test} `hello` 😺\n"
+    state.editor.SetText(draft)
+    await click("usage-bottom-bar")
+    await click("behavior")
+    assert.equal(state.text,draft)
+    await click("save")
+    assert.equal(fs.readFileSync(file,"utf8"),draft)
+    state.editor.SetText("changed")
+    const other="\uFEFF# External\r\n"
+    fs.writeFileSync(file,other)
+    await click("save")
+    assert.equal(fs.readFileSync(file,"utf8"),other)
+    assert.equal(state.text,"changed")
+    assert.ok(get("save").disabled)
+    await click("reload")
+    await click("cancel")
+    assert.equal(state.text,"changed")
+    await click("reload")
+    await click("confirm")
+    assert.equal(state.text,"# External\n")
+    state.editor.SetText("# New\n")
+    await click("save")
+    assert.equal(fs.readFileSync(file,"utf8"),"\uFEFF# New\r\n")
+    fs.writeFileSync(file,Buffer.from([0xff]))
+    await click("reload")
+    assert.match(JSON.stringify(page.render()),/No se pudo leer/)
+    assert.deepEqual(fs.readFileSync(file),Buffer.from([0xff]))
+})
+
+test("Behavior keeps failed saves editable without disclosing host errors",async()=>{
+    let fail=false
+    const {state,page,pending}=testWindow({process:{async RunAsync(){
+        if (fail) throw Error("private host error")
+        return {ok:true,stdout:'{"content":"before"}'}
+    }}})
+    const get=key=>control(page.render(),key)
+    get("behavior").onPress()
+    await Promise.all(pending)
+    fail=true
+    state.editor.SetText("after")
+    get("save").onPress()
+    await Promise.all(pending)
+    assert.equal(state.text,"after")
+    assert.equal(get("save").disabled,false)
+    assert.doesNotMatch(JSON.stringify(page.render()),/private host error/)
+})
 
 test("La misma ventana cambia idioma y tema sin volver a pedir las cuotas",async()=>{
     const {state,bar,panels,page,pending}=testWindow()
@@ -131,18 +244,84 @@ test("La misma ventana cambia idioma y tema sin volver a pedir las cuotas",async
     assert.equal(state.calls,1)
 })
 
-test("El engranaje abre las preferencias y el selector guarda el intervalo elegido",async()=>{
-    const {state,bar,panels,page,pending}=testWindow()
+test("Las tarjetas de los tres proveedores son opacas y tienen borde en ambos temas",async()=>{
+    const {state,panels,pending}=testWindow({
+        preferences:{codex:true,claude:true},
+        process:codexProcess({type:"chatgpt",planType:"plus"}),
+        http:{FetchAsync:async()=>({ok:true,json:{five_hour:{utilization:14}}})},
+        request:async(_,path)=>({ok:true,json:{data:{
+            "local:/api/integration":[{id:"anthropic",connections:[{}]}],
+            "local:/api/credential":[{active:true,integrationID:"anthropic",value:{access:"fixture"}}],
+            "local:/api/experimental/usage/limits":{go:{rolling:{percent:0}}}
+        }[path]}})
+    })
+    await Promise.all(pending)
+    for (const [dark,fill] of [[true,"#24242AFF"],[false,"#F6F6F9FF"]]) {
+        state.dark=dark
+        for (const id of ["codex","claude","go"]) {
+            const props=panels[id].render().args[0]
+            assert.equal(props.fill,fill)
+            assert.equal(props.opacity,undefined)
+            assert.equal(props.border,"border-strong")
+        }
+    }
+})
+
+test("La barra oculta proveedores sin cuota confirmada y conserva la última lectura ante errores temporales",async()=>{
+    let go={rolling:{percent:0}}
+    let unavailable=false
+    const {state,bar,panels,pending,runTimer}=testWindow({
+        preferences:{codex:true,claude:true},
+        process:codexProcess({type:"apiKey"}),
+        request:async(_,path)=>path === "local:/api/integration" ? {ok:true,json:{data:[]}} :
+            {ok:!unavailable,json:{data:{go}}}
+    })
+    await Promise.all(pending)
+    assert.equal(control(bar(),"usage-claude"),undefined)
+    assert.equal(control(bar(),"usage-codex"),undefined)
+    assert.match(control(bar(),"usage-go").label,/0%/)
+    control(bar(),"usage-go").onPress()
+    unavailable=true
+    await control(panels.go.render(),"refresh-go").onPress()
+    assert.match(control(bar(),"usage-go").label,/0%/)
+    assert.equal(state.popover.id,"go")
+    runTimer(0.65)
+
+    state.time=5000
+    unavailable=false
+    go=undefined
+    await control(panels.go.render(),"refresh-go").onPress()
+    assert.equal(control(bar(),"usage-go"),undefined)
+    assert.equal(panels.go.render(),null)
+    assert.equal(state.popover,null)
+
+    runTimer(0.65)
+    state.time+=300000
+    go={rolling:{percent:12}}
+    runTimer(30)
+    await Promise.all(pending)
+    assert.match(control(bar(),"usage-go").label,/12%/)
+})
+
+test("El engranaje guarda el intervalo y la recarga manual gira aunque la consulta sea rápida",async()=>{
+    const {state,bar,panels,page,pending,runTimer}=testWindow()
     await Promise.all(pending)
     control(bar(),"usage-settings").onPress()
-    assert.equal(state.opened,"preferences")
-    for (const value of [1,5,10,15]) assert.ok(control(page.render(),`interval-${value}`))
-    control(page.render(),"interval-10").onPress()
+    assert.equal(state.opened,page.id)
+    assert.deepEqual(control(page.render(),"interval").options.map(o=>o.value),["1","5","10","15"])
+    control(page.render(),"interval").onChange({value:"10"})
     assert.equal(state.saved.interval,10)
-    assert.equal(control(page.render(),"interval-10").pressed,true)
-    const refresh=control(panels.go.render(),"refresh-go")
-    assert.equal(refresh.icon,"usage-refresh")
-    assert.equal(refresh.label,"Actualizar")
+    assert.equal(control(page.render(),"interval").value,"10")
+    const refresh=()=>control(panels.go.render(),"refresh-go")
+    assert.equal(refresh().icon,"usage-refresh")
+    assert.equal(refresh().label,"Actualizar")
+    await refresh().onPress()
+    assert.equal(refresh().icon,"usage-refresh-spinning")
+    assert.equal(refresh().disabled,true)
+    assert.equal(state.calls,2)
+    runTimer(0.65)
+    assert.equal(refresh().icon,"usage-refresh")
+    assert.equal(refresh().disabled,false)
 })
 
 test("Solo un turno local exitoso del proveedor habilitado refresca la cuota, con espera de 60 s",async()=>{
