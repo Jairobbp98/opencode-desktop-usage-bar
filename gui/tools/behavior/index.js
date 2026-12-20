@@ -2,25 +2,46 @@ const agents = require("./agents")
 
 module.exports = function behavior({ctx,ui,task,t,refresh}) {
     const editor = ctx.CreateEditor("")
-    const state = {busy:false,ready:false,message:"",confirm:false,info:false}
+    const state = {operation:null,ready:false,message:"",confirm:false,info:false}
+    let timer
     const normalize = raw => (raw ?? "").replace(/^\uFEFF/,"").replace(/\r\n/g,"\n")
-    const dirty = () => state.ready && editor.Text() !== normalize(state.raw)
+    const dirty = () => state.ready && editor.Text() !== state.baseline
+    const canAutoSave = () => dirty() && !state.confirm &&
+        !["conflict","readError","saveError"].includes(state.message)
+
+    function cancelTimer() {
+        timer?.cancel()
+        timer = undefined
+    }
+
+    function schedule() {
+        cancelTimer()
+        if (!canAutoSave() && state.operation !== "save") return
+        timer = task.delay(0.75, () => {
+            timer = undefined
+            if (canAutoSave()) run("save")
+        })
+    }
+
     editor.Changed.Connect(() => {
         state.confirm = false
-        if (state.message !== "conflict") state.message = ""
+        schedule()
         refresh()
     })
-    function run(save) {
-        if (state.busy || (save && (!dirty() || state.message === "conflict"))) return
-        state.busy = true
+    function run(action) {
+        const save = action === "save"
+        if (state.operation || (save && !dirty())) return
+        cancelTimer()
+        state.operation = action
         state.confirm = false
         state.message = ""
-        const request = {action:save ? "save" : "read"}
+        const request = {action}
+        const draft = save ? editor.Text() : undefined
         if (save) {
             request.expected = state.raw
             const bom = state.raw?.startsWith("\uFEFF") ? "\uFEFF" : ""
             const eol = state.raw?.includes("\r\n") ? "\r\n" : "\n"
-            request.content = bom + editor.Text().replace(/\r?\n/g,eol)
+            request.content = bom + draft.replace(/\r?\n/g,eol)
         }
         refresh()
         task.spawn(async () => {
@@ -31,39 +52,46 @@ module.exports = function behavior({ctx,ui,task,t,refresh}) {
                     return
                 }
                 state.raw = result.content
+                state.baseline = save ? draft : normalize(state.raw)
                 state.ready = true
-                if (!save) editor.SetText(normalize(state.raw))
+                if (!save) editor.SetText(state.baseline)
                 state.message = save ? "saved" : ""
             } catch {
                 state.message = save ? "saveError" : "readError"
             } finally {
-                state.busy = false
+                state.operation = null
+                if (!timer && canAutoSave()) run("save")
                 refresh()
             }
         })
     }
     function reload() {
         if (dirty() && !state.confirm) {
+            cancelTimer()
             state.confirm = true
             refresh()
-        } else run(false)
+        } else run("read")
     }
-    function button(key,label,onPress,disabled=false,variant="outline") {
-        return ui.button({key,text:t(label),variant,disabled:state.busy || disabled,onPress})
+    function button(key,label,onPress,variant="outline") {
+        return ui.button({key,text:t(label),variant,disabled:!!state.operation,onPress})
     }
     return {
         id:"behavior",title:() => t("behavior") + (dirty() ? " •" : ""),
-        enter() { if (!dirty()) run(false) },
+        enter() { if (!dirty()) run("read") },
         render() {
             const modified = dirty()
-            const message = state.busy ? "loading" : state.confirm ? "confirmDiscard" : state.message
-            const error = ["conflict","readError","saveError"].includes(message)
+            const status = state.message
+            const error = ["conflict","readError","saveError"].includes(status)
+            const message = state.confirm ? "confirmDiscard" :
+                state.operation === "read" ? "loading" : error ? status :
+                state.operation === "save" ? "saving" : modified ? "savePending" : status
             const actions = state.confirm ? [
-                button("cancel","cancel",() => {state.confirm=false;refresh()}),
+                button("cancel","cancel",() => {state.confirm=false;schedule();refresh()}),
                 button("confirm","discard",reload)
             ] : [
                 button("reload",modified ? "discard" : "reload",reload),
-                button("save","save",() => run(true),!modified || state.message === "conflict","primary")
+                ...(status === "saveError" && modified ?
+                    [button("retry-save","retry",() => run("save"),"primary")] : [])
             ]
             return ui.col({gap:12},[
                 ui.row({align:"center",gap:6},[
@@ -74,8 +102,9 @@ module.exports = function behavior({ctx,ui,task,t,refresh}) {
                 ]),
                 ...(state.info ? [ui.text(t("agentsInfo"),{wrap:true,color:"text-weak"})] : []),
                 ui.field({key:"instructions",editor,label:t("globalAgents"),mono:true,multiline:true,
-                    w:"full",minH:240,maxH:460,readOnly:state.busy || !state.ready}),
-                ...(message ? [ui.text(t(message),{wrap:true,color:error ? "status-danger" : "text-weak"})] : []),
+                    w:"full",minH:240,maxH:460,readOnly:state.operation === "read" || !state.ready}),
+                ui.box({minH:18},message ?
+                    [ui.text(t(message),{wrap:true,color:error && !state.confirm ? "status-danger" : "text-base"})] : []),
                 ui.row({justify:"end",gap:8},actions)
             ])
         }
