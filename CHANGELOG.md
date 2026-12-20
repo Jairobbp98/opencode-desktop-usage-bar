@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Migrated the Desktop plugin, local Behavior helper, preview, and tests to strict TypeScript. The GitHub installation still ships ready-to-load JavaScript.
+- Redesigned the browser preview as a two-tool showcase with interactive demos for Usage Bottom Bar and Behavior.
+
 ## [2.0.0](https://github.com/Jairobbp98/opencode-usage-tools/releases/tag/v2.0.0)
 
 - Renamed the project to OpenCode Usage Tools and organized settings into Usage Bottom Bar and Behavior.

@@ -1,112 +1,120 @@
-const agents = require("./agents")
-
-module.exports = function behavior({ctx,ui,task,t,refresh}) {
-    const editor = ctx.CreateEditor("")
-    const state = {operation:null,ready:false,message:"",confirm:false,info:false}
-    let timer
-    const normalize = raw => (raw ?? "").replace(/^\uFEFF/,"").replace(/\r\n/g,"\n")
-    const dirty = () => state.ready && editor.Text() !== state.baseline
+"use strict";
+const agents = require("./agents");
+function behavior({ ctx, ui, task, t, refresh }) {
+    const editor = ctx.CreateEditor("");
+    const state = { operation: null, ready: false, message: "", confirm: false, info: false };
+    let timer;
+    const normalize = (raw) => (raw ?? "").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+    const dirty = () => state.ready && editor.Text() !== state.baseline;
     const canAutoSave = () => dirty() && !state.confirm &&
-        !["conflict","readError","saveError"].includes(state.message)
-
+        !["conflict", "readError", "saveError"].includes(state.message);
     function cancelTimer() {
-        timer?.cancel()
-        timer = undefined
+        timer?.cancel();
+        timer = undefined;
     }
-
     function schedule() {
-        cancelTimer()
-        if (!canAutoSave() && state.operation !== "save") return
+        cancelTimer();
+        if (!canAutoSave() && state.operation !== "save")
+            return;
         timer = task.delay(0.75, () => {
-            timer = undefined
-            if (canAutoSave()) run("save")
-        })
+            timer = undefined;
+            if (canAutoSave())
+                run("save");
+        });
     }
-
     editor.Changed.Connect(() => {
-        state.confirm = false
-        schedule()
-        refresh()
-    })
+        state.confirm = false;
+        schedule();
+        refresh();
+    });
     function run(action) {
-        const save = action === "save"
-        if (state.operation || (save && !dirty())) return
-        cancelTimer()
-        state.operation = action
-        state.confirm = false
-        state.message = ""
-        const request = {action}
-        const draft = save ? editor.Text() : undefined
-        if (save) {
-            request.expected = state.raw
-            const bom = state.raw?.startsWith("\uFEFF") ? "\uFEFF" : ""
-            const eol = state.raw?.includes("\r\n") ? "\r\n" : "\n"
-            request.content = bom + draft.replace(/\r?\n/g,eol)
+        const save = action === "save";
+        if (state.operation || (save && !dirty()))
+            return;
+        cancelTimer();
+        state.operation = action;
+        state.confirm = false;
+        state.message = "";
+        const request = { action };
+        const draft = save ? editor.Text() : undefined;
+        if (draft !== undefined) {
+            request.expected = state.raw;
+            const bom = state.raw?.startsWith("\uFEFF") ? "\uFEFF" : "";
+            const eol = state.raw?.includes("\r\n") ? "\r\n" : "\n";
+            request.content = bom + draft.replace(/\r?\n/g, eol);
         }
-        refresh()
+        refresh();
         task.spawn(async () => {
             try {
-                const result = await agents(ctx.GetService("Process"),request)
+                const result = await agents(ctx.GetService("Process"), request);
                 if (result.conflict) {
-                    state.message = "conflict"
-                    return
+                    state.message = "conflict";
+                    return;
                 }
-                state.raw = result.content
-                state.baseline = save ? draft : normalize(state.raw)
-                state.ready = true
-                if (!save) editor.SetText(state.baseline)
-                state.message = save ? "saved" : ""
-            } catch {
-                state.message = save ? "saveError" : "readError"
-            } finally {
-                state.operation = null
-                if (!timer && canAutoSave()) run("save")
-                refresh()
+                state.raw = result.content;
+                state.baseline = draft ?? normalize(state.raw);
+                state.ready = true;
+                if (!save)
+                    editor.SetText(state.baseline);
+                state.message = save ? "saved" : "";
             }
-        })
+            catch {
+                state.message = save ? "saveError" : "readError";
+            }
+            finally {
+                state.operation = null;
+                if (!timer && canAutoSave())
+                    run("save");
+                refresh();
+            }
+        });
     }
     function reload() {
         if (dirty() && !state.confirm) {
-            cancelTimer()
-            state.confirm = true
-            refresh()
-        } else run("read")
+            cancelTimer();
+            state.confirm = true;
+            refresh();
+        }
+        else
+            run("read");
     }
-    function button(key,label,onPress,variant="outline") {
-        return ui.button({key,text:t(label),variant,disabled:!!state.operation,onPress})
+    function button(key, label, onPress, variant = "outline") {
+        return ui.button({ key, text: t(label), variant, disabled: !!state.operation, onPress });
     }
     return {
-        id:"behavior",title:() => t("behavior") + (dirty() ? " •" : ""),
-        enter() { if (!dirty()) run("read") },
+        id: "behavior", title: () => t("behavior") + (dirty() ? " •" : ""),
+        enter() { if (!dirty())
+            run("read"); },
         render() {
-            const modified = dirty()
-            const status = state.message
-            const error = ["conflict","readError","saveError"].includes(status)
+            const modified = dirty();
+            const status = state.message;
+            const error = ["conflict", "readError", "saveError"].includes(status);
             const message = state.confirm ? "confirmDiscard" :
                 state.operation === "read" ? "loading" : error ? status :
-                state.operation === "save" ? "saving" : modified ? "savePending" : status
+                    state.operation === "save" ? "saving" : modified ? "savePending" : status;
             const actions = state.confirm ? [
-                button("cancel","cancel",() => {state.confirm=false;schedule();refresh()}),
-                button("confirm","discard",reload)
+                button("cancel", "cancel", () => { state.confirm = false; schedule(); refresh(); }),
+                button("confirm", "discard", reload)
             ] : [
-                button("reload",modified ? "discard" : "reload",reload),
+                button("reload", modified ? "discard" : "reload", reload),
                 ...(status === "saveError" && modified ?
-                    [button("retry-save","retry",() => run("save"),"primary")] : [])
-            ]
-            return ui.col({gap:12},[
-                ui.row({align:"center",gap:6},[
-                    ui.text(t("globalAgents"),{weight:"semibold",size:14,color:"text-strong"}),
-                    ui.iconButton({key:"info",icon:"usage-info",label:t("agentsInfo"),
-                        help:t("agentsInfo"),size:"small",variant:"ghost",
-                        onPress:() => {state.info=!state.info;refresh()}})
+                    [button("retry-save", "retry", () => run("save"), "primary")] : [])
+            ];
+            return ui.col({ gap: 12 }, [
+                ui.row({ align: "center", gap: 6 }, [
+                    ui.text(t("globalAgents"), { weight: "semibold", size: 14, color: "text-strong" }),
+                    ui.iconButton({ key: "info", icon: "usage-info", label: t("agentsInfo"),
+                        help: t("agentsInfo"), size: "small", variant: "ghost",
+                        onPress: () => { state.info = !state.info; refresh(); } })
                 ]),
-                ...(state.info ? [ui.text(t("agentsInfo"),{wrap:true,color:"text-weak"})] : []),
-                ui.field({key:"instructions",editor,label:t("globalAgents"),mono:true,multiline:true,
-                    w:"full",minH:240,maxH:460,readOnly:state.operation === "read" || !state.ready}),
-                ui.box({minH:18},message ?
-                    [ui.text(t(message),{wrap:true,color:error && !state.confirm ? "status-danger" : "text-base"})] : []),
-                ui.row({justify:"end",gap:8},actions)
-            ])
+                ...(state.info ? [ui.text(t("agentsInfo"), { wrap: true, color: "text-weak" })] : []),
+                ui.field({ key: "instructions", editor, label: t("globalAgents"), mono: true, multiline: true,
+                    w: "full", minH: 240, maxH: 460, readOnly: state.operation === "read" || !state.ready }),
+                ui.box({ minH: 18 }, message ?
+                    [ui.text(t(message), { wrap: true, color: error && !state.confirm ? "status-danger" : "text-base" })] : []),
+                ui.row({ justify: "end", gap: 8 }, actions)
+            ]);
         }
-    }
+    };
 }
+module.exports = behavior;

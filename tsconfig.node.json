@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "Node16",
+    "types": ["node"],
+    "lib": ["ES2022"],
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "rootDir": ".",
+    "outDir": "./.build/node"
+  },
+  "include": ["helpers/**/*.ts", "scripts/**/*.mts", "tests/**/*.ts", "tests/**/*.cts"]
+}

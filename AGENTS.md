@@ -2,10 +2,10 @@
 
 ## Development
 
-- Run `node --test test.cjs` from the repository root. No build or dependency install is needed. Tests mock Desktop and run file operations in an isolated temporary directory. Never use a real global `AGENTS.md` or live credentials in tests.
-- Desktop loads `gui/plugin.toml` through the `./gui-experimental` export. Register tools in `gui/init.js`. Keep shared navigation in `gui/core/settings.js` and each tool's UI and logic in its own `gui/tools/<id>/` folder.
+- Use Node.js 22.18 or later. Run `npm ci`, then `npm run check` from the repository root. Run `npm run build` to regenerate JavaScript after editing TypeScript, and commit the generated files. Tests mock Desktop and run file operations in an isolated temporary directory. Never use a real global `AGENTS.md` or live credentials in tests.
+- Desktop loads `gui/plugin.toml` through the `./gui-experimental` export. Register tools in `src/init.ts`. Keep shared navigation in `src/core/settings.ts` and each tool's UI and logic in its own `src/tools/<id>/` folder. Treat JavaScript in `gui/` as generated.
 - Keep the `usage-bar` manifest ID and `preferences` store stable for upgrades. Test saved preferences when changing settings. Match the package, manifest and Codex client versions.
-- `preview.html` simulates the bottom bar. To test the actual plugin on Windows, copy the contents of `gui/` and both license notices into `%APPDATA%\rune-opencode.stable\plugins\opencode-usage-tools\` in a test profile. Avoid duplicate installations. Restart Desktop and check both settings tabs.
+- `preview.html` simulates the bottom bar using JavaScript compiled from `preview/preview.ts`. To test the actual plugin on Windows, copy the built contents of `gui/` and both license notices into `%APPDATA%\rune-opencode.stable\plugins\opencode-usage-tools\` in a test profile. Avoid duplicate installations. Restart Desktop and check both settings tabs.
 
 ## Boundaries
 
