@@ -12,6 +12,7 @@
 - Quotas always use local accounts. Git follows the active chat's server. Only local projects scan direct child repositories.
 - Behavior reads the local global instructions on demand. Send drafts through stdin only. Preserve external edits, encoding and line endings. Never log file contents, credentials, process output or raw service errors.
 - Maintain documentation in English. Add UI strings to `gui/locales/en.json` and `es.json`, keeping `{{variables}}` intact. Other locales fall back to English. `catalogs.ps1` refreshes catalogs from Desktop and remote sources; skip it for routine changes.
+- Keep one English documentation page per tool in `docs/`, linked from the README. When adding, editing, renaming, or removing a tool, create, review and update, rename, or delete its page and README link as appropriate. Document how the tool works for users. Add a short implementation overview only when it helps maintain a complex tool.
 
 ## GitHub
 

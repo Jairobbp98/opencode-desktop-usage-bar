@@ -3,7 +3,8 @@
 ## Unreleased
 
 - Renamed the project to OpenCode Usage Tools and organized settings into Usage Bottom Bar and Behavior.
-- Added a local global `AGENTS.md` editor with manual saves, discard confirmation and external change detection.
+- Added a local global `AGENTS.md` editor with automatic saving, discard confirmation, and external change detection.
+- Made Usage Bottom Bar settings more compact with clearer section headings, and split the documentation into one guide per tool.
 - Added a new icon and illustration. Translated the documentation to English and replaced the Windows installer archive with CLI instructions.
 - Added the latest local commit hash and subject alongside the branch when space allows. The Git panel shows the full subject on an opaque background.
 - Git and quota cards use opaque backgrounds and visible borders. The bar hides providers without confirmed quotas and animates the manual refresh button.

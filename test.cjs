@@ -126,7 +126,11 @@ function testWindow({preferences={},session=null,process,workspace,request,http}
     const module={exports:{}}
     const load = name => name==="@opencode/plugin" ? {defineWindow:fn=>fn} :
         name==="@opencode/ui" ? ui : require("./gui/"+name.slice(2))
-    const task={defer:fn=>fn(),spawn:fn=>pending.push(fn()),delay:(seconds,fn)=>timers.set(seconds,fn)}
+    const task={defer:fn=>fn(),spawn:fn=>pending.push(fn()),delay(seconds,fn){
+        assert.ok(!timers.has(seconds),`duplicate timer for ${seconds}s`)
+        timers.set(seconds,fn)
+        return {cancel:()=>timers.delete(seconds)}
+    }}
     const source=require("node:fs").readFileSync(`${__dirname}/gui/init.js`,"utf8")
     Function("module","require","task",source)(module,load,task)
     const editor={Changed:withListener(),Text:()=>state.text ?? "",
@@ -135,7 +139,11 @@ function testWindow({preferences={},session=null,process,workspace,request,http}
     module.exports({GetService:key=>services[key], CreateSignal:()=>signal,FocusChanged:signal,CreateEditor:()=>editor,
         AddSlot:s=>slots.push(s),AddSettingsPage:s=>page=s,AddPopover:p=>panels[p.id]=p})
     return {state,events,panels,page,bar:(width=600)=>slots[0].render({},{width,server:"workspace-server"}),
-        pending,runTimer:seconds=>timers.get(seconds)(),route(next){session=next;return routedChanged.Fire(next)}}
+        pending,runTimer(seconds){
+            const fn=timers.get(seconds)
+            timers.delete(seconds)
+            return fn?.()
+        },route(next){session=next;return routedChanged.Fire(next)}}
 }
 
 function control(node, key) {
@@ -177,35 +185,48 @@ test("Behavior safely creates, preserves and reloads local instructions",async t
         })
         return {ok:result.status===0,stdout:result.stdout}
     }}
-    const {state,page,pending}=testWindow({process:service})
+    const {state,page,pending,runTimer}=testWindow({process:service})
     const get=key=>control(page.render(),key)
     const click=async key=>{get(key).onPress();await Promise.all(pending)}
+    const autosave=async()=>{runTimer(0.75);await Promise.all(pending)}
     assert.equal(calls,0)
     await click("behavior")
     assert.ok(!fs.existsSync(file))
-    assert.ok(get("save").disabled)
+    assert.equal(get("save"),undefined)
+    state.editor.SetText("discard this pending edit")
+    await click("reload")
+    await autosave()
+    assert.equal(calls,1)
+    await click("confirm")
+    assert.equal(state.text,"")
+    assert.ok(!fs.existsSync(file))
     const draft="private draft ${test} `hello` 😺\n"
+    state.editor.SetText("private")
     state.editor.SetText(draft)
     await click("usage-bottom-bar")
+    assert.equal(calls,2)
+    await autosave()
+    assert.equal(calls,3)
     await click("behavior")
     assert.equal(state.text,draft)
-    await click("save")
     assert.equal(fs.readFileSync(file,"utf8"),draft)
     state.editor.SetText("changed")
     const other="\uFEFF# External\r\n"
     fs.writeFileSync(file,other)
-    await click("save")
+    await autosave()
     assert.equal(fs.readFileSync(file,"utf8"),other)
     assert.equal(state.text,"changed")
-    assert.ok(get("save").disabled)
+    state.editor.SetText("changed again")
+    await autosave()
+    assert.equal(fs.readFileSync(file,"utf8"),other)
     await click("reload")
     await click("cancel")
-    assert.equal(state.text,"changed")
+    assert.equal(state.text,"changed again")
     await click("reload")
     await click("confirm")
     assert.equal(state.text,"# External\n")
     state.editor.SetText("# New\n")
-    await click("save")
+    await autosave()
     assert.equal(fs.readFileSync(file,"utf8"),"\uFEFF# New\r\n")
     fs.writeFileSync(file,Buffer.from([0xff]))
     await click("reload")
@@ -215,20 +236,56 @@ test("Behavior safely creates, preserves and reloads local instructions",async t
 
 test("Behavior keeps failed saves editable without disclosing host errors",async()=>{
     let fail=false
-    const {state,page,pending}=testWindow({process:{async RunAsync(){
+    const {state,page,pending,runTimer}=testWindow({process:{async RunAsync({stdin}){
         if (fail) throw Error("private host error")
-        return {ok:true,stdout:'{"content":"before"}'}
+        const {content="before"}=JSON.parse(stdin)
+        return {ok:true,stdout:JSON.stringify({content})}
     }}})
     const get=key=>control(page.render(),key)
     get("behavior").onPress()
     await Promise.all(pending)
     fail=true
     state.editor.SetText("after")
-    get("save").onPress()
+    runTimer(0.75)
     await Promise.all(pending)
     assert.equal(state.text,"after")
-    assert.equal(get("save").disabled,false)
+    assert.equal(get("retry-save").disabled,false)
     assert.doesNotMatch(JSON.stringify(page.render()),/private host error/)
+    fail=false
+    get("retry-save").onPress()
+    await Promise.all(pending)
+    assert.match(JSON.stringify(page.render()),/Guardado/)
+})
+
+test("Behavior autosaves the latest edit after a slow write without overlapping writes",async()=>{
+    const writes=[]
+    const {state,page,pending,runTimer}=testWindow({process:{async RunAsync({stdin}){
+        const request=JSON.parse(stdin)
+        if (request.action === "read") return {ok:true,stdout:'{"content":"before"}'}
+        return new Promise(resolve=>writes.push({
+            request,finish:()=>resolve({ok:true,stdout:JSON.stringify({content:request.content})})
+        }))
+    }}})
+    control(page.render(),"behavior").onPress()
+    await Promise.all(pending)
+    state.editor.SetText("first")
+    runTimer(0.75)
+    const firstSave=pending.at(-1)
+    assert.equal(control(page.render(),"instructions").readOnly,false)
+    state.editor.SetText("intermediate")
+    const latest="x".repeat(255 * 1024)
+    state.editor.SetText(latest)
+    runTimer(0.75)
+    assert.equal(writes.length,1)
+    writes[0].finish()
+    await firstSave
+    assert.equal(writes.length,2)
+    assert.equal(writes[1].request.expected,"first")
+    assert.equal(writes[1].request.content,latest)
+    writes[1].finish()
+    await pending.at(-1)
+    assert.equal(state.text,latest)
+    assert.match(JSON.stringify(page.render()),/Guardado/)
 })
 
 test("La misma ventana cambia idioma y tema sin volver a pedir las cuotas",async()=>{
