@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ES2022",
+    "types": [],
+    "rootDir": "./preview",
+    "outDir": "./.build/preview"
+  },
+  "include": ["preview/**/*.ts"]
+}

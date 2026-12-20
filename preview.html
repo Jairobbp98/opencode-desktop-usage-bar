@@ -1,167 +1,161 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OpenCode Usage Tools · Bottom bar preview</title>
-<link rel="icon" href="assets/icon.svg">
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#121212;color:#eee;font:14px "Segoe UI",sans-serif;display:grid;place-items:center;min-height:100svh}
-main{width:min(660px,95vw);padding:28px 0}
-header,footer,nav,button,section div{display:flex;align-items:center;gap:7px}
-header,footer,section div{justify-content:space-between}
-header{margin:0 8px 145px;color:#aaa;font-size:12px}
-article,section{border:1px solid #393939;background:#202020;border-radius:17px;padding:16px;color:#aaa}
-footer{margin-top:40px;font-size:13px;color:#ddd}
-footer b{border-radius:50%;background:white;color:#111;padding:4px 9px;font-size:18px}
-nav{justify-content:space-between;gap:4px;margin-top:4px;container-type:inline-size}
-.quota-controls{display:flex;align-items:center;gap:4px}
-.branch{min-inline-size:0;max-inline-size:42%}
-.branch span{min-inline-size:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.status-icon{display:block;flex:none;width:13px;height:13px;background:currentColor;mask:var(--icon) center/contain no-repeat}
-.branch .status-icon{--icon:url(gui/icons/usage-branch.svg)}
-#preferences-button .status-icon{--icon:url(gui/icons/usage-settings.svg)}
-.refresh-button .status-icon{--icon:url(gui/icons/usage-refresh.svg)}
-.dirty{color:var(--warn)}
-button{background:none;border:none;color:#ddd;border-radius:7px;padding:7px 9px;cursor:pointer;font:12px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
-nav button{min-height:24px;min-width:24px;gap:5px;padding:1px 7px;border-radius:4px}
-nav button:focus-visible{outline-offset:-2px}
-button:hover,button:focus-visible{background:#303030}
-img{width:13px;height:13px}
-i{display:block;height:3px;width:30px;background:linear-gradient(to right,var(--ink) var(--v),#444 var(--v));border-radius:4px}
-section{inset:auto;margin:0;position:fixed;width:min(280px,94vw);color:#eee;border-radius:13px;box-shadow:0 10px 40px #0006;font-size:13px}
-section i{width:100%;height:5px;margin:9px 0 5px}
-section div{margin-top:15px}
-#preferences fieldset{margin:12px 0 0;padding:0;border:0}
-#preferences .intervals{justify-content:flex-start;flex-wrap:wrap;margin-top:6px}
-.intervals label{display:flex;align-items:center;gap:3px;color:inherit}
-small{color:#aaa;font-size:12px}
-@container(max-width:480px){.quota-controls button i,.quota-controls button span{display:none}.quota-controls{gap:0}}
-@media(pointer:coarse){nav button{min-height:44px;min-width:44px}}
-:root{--track:#444;--good:#61c8a5;--warn:#e8c468;--high:#ff8181}
-:root.light{--track:#d5d6d9;--good:#087b60;--warn:#936800;--high:#c72d39}
-.light body{background:#f9f9fa;color:#171719}
-.light article,.light section{background:white;border-color:#d9d9dd;color:#535358}
-.light button,.light footer,.light section strong{color:#26262a}
-.light header,.light small{color:#616169}
-.light button:hover,.light button:focus-visible{background:#e9e9ed}
-.light footer b{background:#18181b;color:white}
-header{flex-wrap:wrap}
-#theme,select{border:1px solid var(--track);border-radius:7px}
-select{background:#202020;color:white;font:inherit;padding:6px;max-width:110px}
-.light select{background:white;color:#222}
-@supports not selector(:popover-open){[popover]:not(.\:popover-open){display:none}}
-</style>
-<main>
-<header><strong>Usage Bottom Bar</strong> Sample data <select aria-label="Plugin language"></select><button id="theme">Light theme</button></header>
-<article>Write a message…
-<footer><span>＋　Build ⌄　 GPT-6.3 Astra ⌄</span><b>↑</b></footer>
-</article>
-<nav aria-label="Project status and usage">
-  <button class="branch" id="branch-button" type="button" commandfor="git" command="toggle-popover" aria-label="Git · feature/subscriptions">
-    <svg class="status-icon" aria-hidden="true"></svg><span>feature/subscriptions</span><b class="dirty" aria-hidden="true">•</b>
-  </button>
-  <div class="quota-controls">
-    <button id="preferences-button" type="button" commandfor="preferences" command="toggle-popover" aria-label="Usage Tools settings"><svg class="status-icon" aria-hidden="true"></svg></button>
-  </div>
-</nav>
-</main>
-<section id="git" popover>
-  <strong>demo-store</strong>
-  <div>feature/subscriptions</div>
-  <div>origin · github.com/example/demo-store</div>
-  <div class="git-state">Uncommitted changes</div>
-</section>
-<section id="preferences" popover>
-  <strong>Usage Bottom Bar</strong>
-  <fieldset><legend>Refresh quotas every</legend><div class="intervals"></div></fieldset>
-  <div><label for="after-reply">Refresh after a response</label><input id="after-reply" type="checkbox"></div>
-</section>
-<script type="module">
-if (!('commandForElement' in HTMLButtonElement.prototype)) await import('https://esm.run/invokers-polyfill')
-if (!Object.hasOwn(HTMLElement.prototype,'popover')) await import('https://esm.run/@oddbird/popover-polyfill')
-const bar = n => `<i style="--v:${n}%;--ink:var(--${n>=80?'high':n>=60?'warn':'good'});background:linear-gradient(to right,var(--ink) var(--v),var(--track) var(--v))"></i>`
-const select=document.querySelector('select')
-const tag=id=>({br:'pt-BR',zht:'zh-Hant'}[id]||id)
-for(const id of 'es en am ar az bg bn br bs ca cs da de dv dz el et fa fi fo fr he hi hr hu hy id is it ja ka km ko lo lt lv mk mn ms my ne nl no pa pl ro ru si sk sl sq sr sv tg th tk tr uk ur uz vi zh zht'.split(' ')){
-  const lang=tag(id)
-  select.add(new Option(new Intl.DisplayNames([lang],{type:'language'}).of(lang),id))
-}
-select.value='en'
-const theme=document.querySelector('#theme')
-theme.onclick=()=>{
-  const light=document.documentElement.classList.toggle('light')
-  theme.textContent=light?'Dark theme':'Light theme'
-  for (const img of document.images) img.src=img.src.replace(/-(light|dark)\.svg$/,light?'-light.svg':'-dark.svg')
-}
-const renderers=[]
-function anchor(button,panel){
-  function place(){
-    const rect=button.getBoundingClientRect()
-    const width=Math.min(280,innerWidth*.94)
-    panel.style.left=Math.max(6,Math.min(innerWidth-width-6,rect.left+rect.width/2-width/2))+'px'
-    panel.style.bottom=innerHeight-rect.top+6+'px'
-    panel.style.maxHeight=Math.max(90,rect.top-16)+'px'
-  }
-  panel.addEventListener('beforetoggle',place)
-  window.addEventListener('resize',place)
-}
-const settingsButton=document.querySelector('#preferences-button')
-anchor(settingsButton,document.querySelector('#preferences'))
-anchor(document.querySelector('#branch-button'),document.querySelector('#git'))
-const intervals=document.querySelector('.intervals')
-for (const value of [1,5,10,15]){
-  const option=document.createElement('label')
-  option.innerHTML=`<input type="radio" name="interval" value="${value}" ${value===5?'checked':''}><span></span>`
-  intervals.append(option)
-}
-renderers.push((t,lang)=>{
-  settingsButton.setAttribute('aria-label',t.preferences)
-  document.querySelector('#preferences legend').textContent=t.refreshEvery
-  document.querySelector('label[for=after-reply]').textContent=t.afterReply
-  document.querySelector('.git-state').textContent=t.gitDirty
-  for (const option of intervals.children) option.lastChild.textContent=t.minutes.replace('{{minutes}}',new Intl.NumberFormat(lang).format(option.firstChild.value))
-})
-for (const [name,icon,values] of [['Codex','openai',[48,72]],['Claude','anthropic',[32,54]],['Go','opencode-go',[15,39,81]]]) {
-  const button=document.createElement('button'), panel=document.createElement('section')
-  panel.id=icon
-  panel.setAttribute('popover','auto')
-  button.setAttribute('commandfor',icon)
-  button.setAttribute('command','toggle-popover')
-  let lastUpdated=new Date(2026,0,1,16,20)
-  renderers.push((t,lang)=>{
-    const pct=n=>new Intl.NumberFormat(lang,{style:'percent'}).format(n/100)
-    const mode=document.documentElement.classList.contains('light')?'light':'dark'
-    const times=[t.hours.replace('{{hours}}','2').replace('{{minutes}}','34'),...[3,13].map(d=>t.days.replace('{{days}}',d).replace('{{hours}}','12'))]
-    panel.lang=button.lang=lang
-    panel.dir=button.dir=/^(ar|dv|fa|he|ur)$/.test(lang)?'rtl':'ltr'
-    button.setAttribute('aria-label',`${name} · ${t.used}: ${pct(values[0])}`)
-    button.innerHTML=`<img alt="" src="gui/icons/${icon}-${mode}.svg"><span>${name}</span>${bar(values[0])}${pct(values[0])}`
-    const formatStamp=()=>new Intl.DateTimeFormat(lang,{hour:'numeric',minute:'numeric'}).format(lastUpdated)
-    panel.innerHTML=`<strong>${name==='Go'?'OpenCode Go':name} · ${t.used}</strong>`+values.map((n,j)=>`<div>${[name==='Go'?t.rolling:t.five,t.weekly,t.monthly][j]}<b>${pct(n)}</b></div>${bar(n)}<small>${t.countdown.replace('{{duration}}',times[j])}</small>`).join('')+`<div><small class="stamp"></small><button class="refresh-button" type="button"><svg class="status-icon" aria-hidden="true"></svg></button></div>`
-    const refresh=panel.querySelector('.refresh-button')
-    const stamp=panel.querySelector('.stamp')
-    const showStamp=()=>{stamp.textContent=`${t.lastUpdated}: ${formatStamp()}`}
-    refresh.title=t.update ?? 'Refresh'
-    refresh.setAttribute('aria-label',refresh.title)
-    refresh.onclick=()=>{lastUpdated=new Date();showStamp()}
-    showStamp()
-  })
-  anchor(button,panel)
-  settingsButton.before(button)
-  document.body.append(panel)
-}
-const english=fetch('gui/locales/en.json').then(response=>response.json())
-select.onchange=async()=>{
-  const id=select.value
-  try{
-    const catalog={...await english,...await (await fetch(`gui/locales/${id}.json`)).json()}
-    if(id===select.value) renderers.forEach(render=>render(catalog,tag(id)))
-  }catch{
-    select.hidden=true
-    renderers.forEach(render=>render({hours:'2h 34m',days:'{{days}}d',used:'Usage',rolling:'Rolling',five:'5-hour',weekly:'Weekly',monthly:'Monthly',countdown:'Resets in {{duration}}',minutes:'{{minutes}}m',preferences:'Usage Tools settings',refreshEvery:'Refresh quotas every',afterReply:'Refresh after a response',gitDirty:'Uncommitted changes',lastUpdated:'Last updated'},'en'))
-  }
-}
-await select.onchange()
-</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Interactive preview of Usage Bottom Bar and Behavior for OpenCode Usage Tools, using sample data only.">
+  <title>OpenCode Usage Tools · Preview</title>
+  <link rel="icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="preview/preview.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner page-width">
+      <a class="brand" href="#top">
+        <img src="assets/icon.svg" width="30" height="30" alt="">
+        <span>OpenCode Usage Tools</span>
+      </a>
+      <button class="theme-toggle" id="theme" type="button"><span id="theme-label">Light theme</span></button>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <div class="page-width" id="top">
+      <section class="page-intro" aria-labelledby="page-title">
+        <div>
+          <h1 id="page-title">Usage and behavior.</h1>
+          <p class="page-note">Interactive preview · sample data only.</p>
+        </div>
+        <!-- Jump links stay static for no-script discoverability; add one alongside each future tool card. -->
+        <nav class="jump-links" aria-label="Tools">
+          <a href="#usage-bottom-bar"><span class="icon icon-tools" aria-hidden="true"></span>Usage Bottom Bar</a>
+          <a href="#behavior"><span class="icon icon-info" aria-hidden="true"></span>Behavior</a>
+        </nav>
+      </section>
+
+      <section class="tools" aria-label="Included tools">
+        <!-- Tool catalogue: add each real tool as one article.tool-card with a unique id, a .tool-info column, and a .tool-demo frame. -->
+        <div class="tool-list">
+          <article class="tool-card" id="usage-bottom-bar" aria-labelledby="usage-title">
+            <div class="tool-info">
+              <div class="tool-heading">
+                <span class="tool-mark"><span class="icon icon-tools" aria-hidden="true"></span></span>
+                <h2 id="usage-title">Usage Bottom Bar</h2>
+              </div>
+              <p class="tool-purpose">See your Git branch and confirmed AI quotas; open the branch, a provider, or the gear for details.</p>
+              <a class="tool-docs" href="docs/usage-bottom-bar.md" aria-label="Usage Bottom Bar documentation"><span class="icon icon-link" aria-hidden="true"></span>Docs</a>
+            </div>
+
+            <div class="tool-demo">
+              <div class="demo-frame">
+                <div class="bar-stage">
+                  <p class="demo-notice" id="quota-demo-notice" role="status" hidden>Quota popovers could not load in this browser.</p>
+                  <div class="demo-controls" id="quota-language-controls" hidden>
+                    <label class="language-control" id="quota-language-control" for="quota-language">
+                      <span>Quota language</span>
+                      <select id="quota-language" name="quota-language"></select>
+                    </label>
+                  </div>
+                  <div class="bar-demo">
+                    <div class="composer-mock" aria-hidden="true">
+                      <div class="composer-placeholder">Write a message…</div>
+                      <div class="composer-footer">
+                        <span class="composer-meta">＋&nbsp;&nbsp;Build&nbsp;⌄&nbsp;&nbsp; GPT-6.3 Astra&nbsp;⌄</span>
+                        <span class="send-mock">↑</span>
+                      </div>
+                    </div>
+
+                    <nav class="bottom-bar" id="bottom-bar-demo" aria-label="Project status and usage demo">
+                      <button class="branch" id="branch-button" type="button" commandfor="git" command="toggle-popover" aria-label="Git · feature/subscriptions">
+                        <span class="icon icon-branch" aria-hidden="true"></span>
+                        <span class="branch-label">feature/subscriptions</span>
+                        <b class="dirty" aria-hidden="true">•</b>
+                      </button>
+                      <div class="quota-controls">
+                        <button id="preferences-button" type="button" commandfor="preferences" command="toggle-popover" aria-label="Usage Tools settings">
+                          <span class="icon icon-settings" aria-hidden="true"></span>
+                        </button>
+                      </div>
+                    </nav>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" id="behavior" aria-labelledby="behavior-title">
+            <div class="tool-info">
+              <div class="tool-heading">
+                <span class="tool-mark"><span class="icon icon-info" aria-hidden="true"></span></span>
+                <h2 id="behavior-title">Behavior</h2>
+              </div>
+              <p class="tool-purpose">Edit your global <code>AGENTS.md</code> with automatic saving, reload, and discard confirmation.</p>
+              <a class="tool-docs" href="docs/behavior.md" aria-label="Behavior documentation"><span class="icon icon-link" aria-hidden="true"></span>Docs</a>
+            </div>
+
+            <div class="tool-demo">
+              <div class="demo-frame">
+                <div class="behavior-stage">
+                  <div class="behavior-editor">
+                    <div class="editor-heading">
+                      <div class="editor-title-group">
+                        <label class="editor-title" for="agents-demo">Global AGENTS.md</label>
+                        <span class="dirty-dot" id="behavior-dirty" aria-hidden="true" hidden>•</span>
+                        <button class="icon-button info-button" id="behavior-info-button" type="button" aria-label="About global AGENTS.md" aria-expanded="false" aria-controls="behavior-info">
+                          <span class="icon icon-info" aria-hidden="true"></span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <p class="behavior-info" id="behavior-info" hidden>Local instructions for all projects. Edits save automatically and create the file if needed.</p>
+
+                    <textarea class="agents-editor" id="agents-demo" name="agents-demo" spellcheck="false" aria-describedby="behavior-status"># Sample global instructions
+
+- Keep responses concise.
+- Run relevant checks before finishing.
+</textarea>
+
+                    <div class="behavior-footer">
+                      <div class="behavior-status-row">
+                        <p class="behavior-status" id="behavior-status" role="status" aria-live="polite" aria-atomic="true" data-state="saved">Saved</p>
+                      </div>
+                      <div class="behavior-actions">
+                        <button class="action-button ghost" id="behavior-cancel" type="button" hidden>Cancel</button>
+                        <button class="action-button" id="behavior-reload" type="button">Reload</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <section class="bar-popover" id="git" popover role="dialog" aria-label="Git repository details (sample)">
+    <strong class="panel-title">demo-store</strong>
+    <div class="panel-row"><span class="icon icon-branch" aria-hidden="true"></span><span>feature/subscriptions</span></div>
+    <div class="panel-row"><span class="icon icon-link" aria-hidden="true"></span><span>origin · github.com/example/demo-store</span></div>
+    <div class="panel-row git-state-row"><span class="icon icon-dot" aria-hidden="true"></span><span class="git-state">Uncommitted changes</span></div>
+  </section>
+
+  <section class="bar-popover" id="preferences" popover role="dialog" aria-label="Usage Tools settings">
+    <strong class="panel-title">Usage Bottom Bar</strong>
+    <fieldset>
+      <legend>Refresh quotas every</legend>
+      <div class="intervals"></div>
+    </fieldset>
+    <label class="check-row" for="after-reply">
+      <span class="check-label">Refresh after a response</span>
+      <input id="after-reply" type="checkbox">
+    </label>
+  </section>
+
+  <script defer src="preview/preview.js"></script>
+</body>
 </html>

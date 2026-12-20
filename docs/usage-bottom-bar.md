@@ -22,3 +22,5 @@ Quotas come from local accounts, including in remote chats. A valid `0%` reading
 - **Claude** requires an Anthropic OAuth connection in OpenCode. The token goes only to Anthropic's usage endpoint. API keys do not provide this quota.
 - **OpenCode Go** uses the local OpenCode service.
 - **Git** uses read-only queries. Local projects require `git` on `PATH`. If the chat folder is outside a repository, the bar checks its direct children and groups multiple repositories in one panel. Remote chats use their server's VCS API.
+
+Open [`preview.html`](../preview.html) to try the bar with sample data in a browser. The preview does not read your Git repositories or accounts.

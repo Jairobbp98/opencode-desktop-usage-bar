@@ -2,7 +2,24 @@
   "name": "opencode-usage-tools",
   "version": "2.0.0",
   "private": true,
-  "exports": { "./gui-experimental": "./gui/plugin.toml" },
-  "files": ["gui", "OPENCODE-LICENSE", "RUNE-LICENSE"],
-  "scripts": { "test": "node --test test.cjs" }
+  "exports": {
+    "./gui-experimental": "./gui/plugin.toml"
+  },
+  "files": [
+    "gui",
+    "OPENCODE-LICENSE",
+    "RUNE-LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mts",
+    "dev": "node scripts/build.mts --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.preview.json --noEmit",
+    "test": "node scripts/build.mts --test",
+    "check": "node scripts/build.mts --check",
+    "clean": "node scripts/build.mts --clean"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
 }
