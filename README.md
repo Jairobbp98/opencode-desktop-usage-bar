@@ -6,7 +6,7 @@
 
 Plugin para OpenCode Desktop que reúne el estado de tus repositorios y el consumo de **Codex**, **Claude** y **OpenCode Go** en una barra inferior de 24 px.
 
-[**Descargar para Windows**](https://github.com/Jairobbp98/opencode-desktop-usage-bar/releases/latest) · [Instalación](#instalación-en-windows) · [Configuración](#configuración) · [Registro de cambios](CHANGELOG.md) · [Reportar un problema](https://github.com/Jairobbp98/opencode-desktop-usage-bar/issues)
+[**Instalar**](#instalación) · [Descargar ZIP para Windows](https://github.com/Jairobbp98/opencode-desktop-usage-bar/releases/latest) · [Configuración](#configuración) · [Registro de cambios](CHANGELOG.md) · [Reportar un problema](https://github.com/Jairobbp98/opencode-desktop-usage-bar/issues)
 
 <img src="docs/usage-bar.svg" width="840" alt="Vista ilustrada de Usage Bar: el contador de cuatro repositorios abre un panel con ramas y estados. A la derecha se ven los medidores de Codex, Claude y Go.">
 
@@ -24,9 +24,25 @@ Plugin para OpenCode Desktop que reúne el estado de tus repositorios y el consu
 
 **¿API y web en repositorios separados?** Si la carpeta del chat no pertenece a un repositorio, Usage Bar comprueba sus hijos directos. Por ejemplo, detecta `proyecto/api` y `proyecto/web`, y omite `proyecto/api/otro`. Con un repositorio muestra su rama; con varios, verás `Git · 2 repos`; si no hay ninguno, el indicador Git se oculta. La búsqueda en hijos directos se realiza en proyectos locales.
 
-## Instalación en Windows
+## Instalación
 
 **Requisitos:** OpenCode Desktop (Rune) estable. Para mostrar Git, `git` debe estar disponible en `PATH`. Cada indicador de cuota necesita su propia cuenta o conexión.
+
+### Desde la terminal
+
+Con la [CLI de OpenCode v2](https://opencode.ai/docs/#cli) instalada, ejecuta:
+
+```sh
+opencode plugin add github:Jairobbp98/opencode-desktop-usage-bar
+```
+
+Abre OpenCode Desktop y pulsa **Habilitar** si aparece el aviso de autorización. Puedes ver el plugin en **Ajustes → Extensiones → Plugins**.
+
+Para actualizarlo, ejecuta `opencode plugin update github:Jairobbp98/opencode-desktop-usage-bar`.
+
+### Instalación en Windows
+
+Si prefieres instalarlo sin la CLI, usa el ZIP:
 
 1. Descarga el ZIP de [la última versión](https://github.com/Jairobbp98/opencode-desktop-usage-bar/releases/latest).
 2. Extráelo en `%APPDATA%\rune-opencode.stable\plugins\`. El archivo `plugin.toml` debe quedar aquí:
