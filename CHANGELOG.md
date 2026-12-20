@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [2.0.0](https://github.com/Jairobbp98/opencode-usage-tools/releases/tag/v2.0.0)
+
 - Renamed the project to OpenCode Usage Tools and organized settings into Usage Bottom Bar and Behavior.
 - Added a local global `AGENTS.md` editor with automatic saving, discard confirmation, and external change detection.
 - Made Usage Bottom Bar settings more compact with clearer section headings, and split the documentation into one guide per tool.
