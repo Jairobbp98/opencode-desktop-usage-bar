@@ -36,7 +36,7 @@ $ids | ForEach-Object -Parallel {
         $catalog.rolling='Periodo actual'
         $catalog.remaining='Restante'
         $catalog.used='Consumo'
-        $catalog.preferences='Ajustes de Usage Bar'
+        $catalog.preferences='Ajustes de Usage Tools'
         $catalog.refreshEvery='Actualizar cuotas cada'
         $catalog.afterReply='Actualizar al terminar una respuesta'
         $catalog.lastUpdated='Última consulta'
@@ -52,7 +52,8 @@ $ids | ForEach-Object -Parallel {
         $catalog.threshold='Alert threshold'
         $catalog.update='Refresh'
         $catalog.remaining='Remaining'
-        $catalog.preferences='Usage Bar settings'
+        $catalog.preferences='Usage Tools settings'
+        $catalog.reset='Reset countdown'
         $catalog.refreshEvery='Refresh quotas every'
         $catalog.afterReply='Refresh after a response'
         $catalog.lastUpdated='Last updated'
@@ -63,5 +64,12 @@ $ids | ForEach-Object -Parallel {
         $catalog.gitRepositories='{{count}} repos'
         $catalog.gitBack='Back to repositories'
     }
-    $catalog | ConvertTo-Json | Set-Content (Join-Path $using:dir "$id.json") -Encoding utf8
+    $file = Join-Path $using:dir "$id.json"
+    if ($id -in 'en','es' -and (Test-Path $file)) {
+        $existing = Get-Content -Raw $file | ConvertFrom-Json -AsHashtable
+        foreach ($key in $existing.Keys) {
+            if (!$catalog.Contains($key)) { $catalog[$key] = $existing[$key] }
+        }
+    }
+    $catalog | ConvertTo-Json | Set-Content $file -Encoding utf8
 } -ThrottleLimit 8
